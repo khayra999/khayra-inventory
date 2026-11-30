@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHAYRA INVENTORY — Premium Dark Produksi</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#17263e;--blue:#315da8;--teal:#147d78;--bg:#f3f6fb;--line:#e3e9f1;--muted:#718096;--red:#b93838;--green:#16804a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2b42;font:14px Inter,Segoe UI,Arial,sans-serif}.hidden{display:none!important}
+header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{font-size:18px}header small{color:#c7d3e5}
+main{max-width:1400px;margin:auto;padding:22px}.panel,.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 4px 16px #15243a0a}
+.auth{max-width:420px;margin:7vh auto}.auth h1{margin:0 0 8px}.muted{color:var(--muted)}label{display:block;font-size:12px;color:#5b6880;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #d8e0eb;border-radius:8px;background:white;color:#17263e}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#eaf0f8;color:#233b60}button.danger{background:#fff0f0;color:var(--red)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}nav button{background:#e8edf5;color:#34445f}nav button.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric strong{display:block;font-size:22px;margin-top:8px}.metric small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:12px}th{color:#65728a;background:#f8fafc}
+.tablewrap{overflow:auto}.section{display:none}.section.active{display:block}.notice{background:#fff8e8;border:1px solid #f1dfb7;border-radius:9px;padding:12px;margin:12px 0;color:#70551c}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}main{padding:12px}}@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}header{padding:13px}main{padding:10px}nav button{padding:9px 11px}}
+</style><style>@media(max-width:650px){header{position:sticky;top:0;z-index:20}nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-bottom:8px}nav button{flex:0 0 auto}input,select,button{min-height:44px;font-size:16px}.panel,.card{padding:14px}.tablewrap{overscroll-behavior-x:contain}}.installbar{display:none;background:#eaf0f8;color:#233b60;border:1px solid #d6e1f0;border-radius:10px;padding:10px;margin:0 0 12px;align-items:center;justify-content:space-between;gap:10px}.installbar.show{display:flex}</style>
+<style id="khayra-premium-dark">
+:root{--navy:#0b1220;--blue:#4e8cff;--teal:#49c4dc;--bg:#090d16;--line:#26344a;--muted:#91a0b8;--red:#f07178;--green:#39c58a;--gold:#d6ad55;--gold2:#f0d38b}
+body{background:radial-gradient(ellipse at 80% -10%,#1a2a46 0,transparent 42%),var(--bg);color:#eef3fb}
+header{background:#0b1220;border-bottom:1px solid var(--line);color:#eef3fb}
+header small{color:#aab8cc}
+.panel,.card{background:linear-gradient(145deg,#141e2e,#101725);border:1px solid var(--line);color:#eef3fb;box-shadow:0 12px 30px #0003}
+.muted,label,.metric small{color:var(--muted)}
+input,select{background:#0b1423;border:1px solid #31425b;color:#eef3fb}
+button{background:linear-gradient(135deg,#d6ad55,#9b702a);color:#101725}
+button.secondary,nav button{background:#1a2940;color:#cbd5e1}
+nav button.active{background:#2b2a25;color:#f0d38b;border:1px solid #66512c}
+.notice{background:#241e12;border-color:#66512c;color:#e7ca83}
+th{background:#172337;color:#aab8cc}td{color:#d5deeb}th,td{border-bottom:1px solid #26344a}
+.auth{background:#111b2b}
+.dashcharts{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin:0 0 14px}
+.dashcharts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chartpanel{min-width:0}.chartpanel h3{margin:0 0 5px}.chartsub{font-size:11px;color:var(--muted);margin-bottom:14px}
+.chartbox{height:245px;position:relative}.chartbox.compact{height:220px}
+@media(max-width:950px){.dashcharts,.dashcharts.three{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.dashcharts,.dashcharts.three{grid-template-columns:1fr}.chartbox{height:220px}.chartbox.compact{height:210px}}
+</style>
+
+</head>
+<body>
+<header><div><b>KHAYRA INVENTORY · PREMIUM DARK PRODUKSI</b><br><small>Cloud inventory · Multi-marketplace · Finance · Warehouse · Returns · Barcode</small></div><div id="userArea" class="hidden"><span id="who"></span> <button class="secondary" id="logout">Keluar</button></div></header>
+<main>
+<section id="auth" class="panel auth">
+<h1>Masuk ke Khayra</h1><p class="muted">Gunakan akun yang telah dibuat oleh admin.</p>
+<label>Email</label><input id="email" type="email" placeholder="nama@email.com">
+<label>Password</label><input id="password" type="password" placeholder="Password">
+<button id="login" style="width:100%;margin-top:16px">Masuk</button>
+<p id="authMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden"><div id="installBar" class="installbar"><span><b>Pasang Khayra di Android</b><br><small>Tambahkan ke layar utama.</small></span><button id="installApp">Pasang</button></div>
+<div class="notice" id="setupNotice">KONFIGURASI PRODUKSI. Backend diarahkan ke proyek Supabase Produksi. Jangan gunakan untuk transaksi operasional sebelum migrasi database, RLS, Auth, dan Edge Functions Produksi selesai.</div>
+<nav>
+<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="products">Produk & Stok</button><button data-tab="sales">Penjualan</button><button data-tab="purchases">Pembelian</button><button data-tab="expenses">Biaya</button><button data-tab="reports">Laporan & Margin</button><button data-tab="stockcontrol">Kontrol Stok</button><button data-tab="returns">Retur & Pembatalan</button><button data-tab="barcodes">Barcode</button><button data-tab="marketplace">Marketplace</button><button data-tab="multishop">Multi-Shop</button><button data-tab="finance">Keuangan</button><button data-tab="warehouses">Gudang</button><button data-tab="team">Tim & Akses</button>
+</nav>
+<div id="dashboard" class="section active">
+<div class="grid"><div class="card metric"><small>Jenis SKU</small><strong id="mSku">0</strong></div><div class="card metric"><small>Total unit stok</small><strong id="mStock">0</strong></div><div class="card metric"><small>Penjualan tercatat</small><strong id="mSales">Rp0</strong></div><div class="card metric"><small>Biaya tercatat</small><strong id="mExpense">Rp0</strong></div></div>
+
+<div class="grid">
+ <div class="card metric"><small>Produk stok menipis</small><strong id="mLowStock">0</strong></div>
+ <div class="card metric"><small>Produk stok habis</small><strong id="mOutStock">0</strong></div>
+ <div class="card metric"><small>Nilai persediaan (modal)</small><strong id="mStockValue">Rp0</strong></div>
+ <div class="card metric"><small>Potensi omzet stok</small><strong id="mStockRetail">Rp0</strong></div>
+</div>
+
+<div class="dashcharts">
+ <div class="panel chartpanel"><h3>Tren Penjualan</h3><div class="chartsub">Nilai penjualan berdasarkan tanggal transaksi yang tercatat</div><div class="chartbox"><canvas id="khTrendChart"></canvas></div></div>
+ <div class="panel chartpanel"><h3>Komposisi Stok</h3><div class="chartsub">Jumlah unit berdasarkan status stok produk</div><div class="chartbox"><canvas id="khStockChart"></canvas></div></div>
+</div>
+<div class="dashcharts three">
+ <div class="panel chartpanel"><h3>Penjualan per Channel</h3><div class="chartsub">Perbandingan channel dari transaksi tercatat</div><div class="chartbox compact"><canvas id="khChannelChart"></canvas></div></div>
+ <div class="panel chartpanel"><h3>Produk Terlaris</h3><div class="chartsub">Jumlah unit terjual per SKU</div><div class="chartbox compact"><canvas id="khProductChart"></canvas></div></div>
+ <div class="panel chartpanel"><h3>Ringkasan Nilai Stok</h3><div class="chartsub">Modal persediaan dan potensi harga jual</div><div class="chartbox compact"><canvas id="khValueChart"></canvas></div></div>
+</div>
+<div class="panel" style="margin-bottom:14px"><h3>Perhatian stok</h3><p class="muted">Produk yang perlu segera diperiksa berdasarkan batas stok minimum masing-masing SKU.</p><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Stok</th><th>Batas minimum</th><th>Status</th></tr></thead><tbody id="lowStockTable"></tbody></table></div></div>
+
+<div class="panel"><h3>Aktivitas terbaru</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Detail</th><th>Jumlah</th></tr></thead><tbody id="activity"></tbody></table></div></div>
+</div>
+<div id="products" class="section">
+<div class="layout"><div class="panel"><h3>Tambah / Perbarui Produk</h3><div class="formgrid">
+<div class="full"><label>SKU unik</label><input id="pSku" placeholder="VST-KREM-M"></div><div class="full"><label>Nama produk</label><input id="pName" placeholder="Rompi Taslan"></div><div class="full"><label>Barcode (opsional, harus unik)</label><input id="pBarcode" placeholder="Scan atau masukkan kode barcode"></div>
+<div><label>Warna</label><input id="pColor" placeholder="Krem"></div><div><label>Ukuran</label><select id="pSize"><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></div>
+<div><label>Harga modal</label><input id="pCost" type="number" min="0"></div><div><label>Harga jual</label><input id="pPrice" type="number" min="0"></div>
+<div><label>Stok</label><input id="pStock" type="number" value="0" disabled><small class="muted">Stok hanya diubah melalui Kontrol Stok / Multi-Shop agar saldo gudang dan alokasi toko tetap konsisten.</small></div><div><label>Batas stok minimum</label><input id="pMin" type="number" value="5"></div>
+</div><button id="saveProduct" style="margin-top:14px">Simpan Produk</button><p id="productMsg" class="muted"></p></div>
+<div class="panel"><h3>Daftar SKU</h3><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin-bottom:10px"><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
+</div>
+<div id="sales" class="section">
+<div class="layout"><div class="panel"><h3>Catat Penjualan</h3><label>Tanggal</label><input id="sDate" type="date"><label>Marketplace / channel</label><select id="sChannel"><option>Shopee</option><option>TikTok Shop</option><option>Tokopedia</option><option>Lazada</option><option>Offline</option><option>Lainnya</option></select><label>Scan / masukkan barcode atau SKU</label><div style="display:flex;gap:8px"><input id="saleBarcode" placeholder="Scan barcode / ketik SKU"><button type="button" class="secondary" id="saleScanBtn">Scan</button></div><label>SKU</label><select id="sSku"></select><label>Qty</label><input id="sQty" type="number" min="1" value="1"><label>Harga jual per unit</label><input id="sPrice" type="number" min="0"><label>Biaya admin/komisi</label><input id="sFee" type="number" min="0" value="0"><div id="offlinePaymentFields" class="full hidden"><label>Metode pembayaran</label><select id="offlinePaymentMethod"><option value="cash">Tunai</option><option value="bank_transfer">Transfer bank</option></select><div id="offlineBankFields" class="hidden"><label>Bank tujuan</label><input id="offlineBankName" placeholder="Contoh: BCA / BRI / Mandiri"><label>Nomor referensi transfer (opsional)</label><input id="offlineTransferReference" placeholder="Nomor referensi"><label>Catatan penjualan (opsional)</label><input id="offlineSaleNote" placeholder="Catatan"></div><div id="offlineReceiptInfo" class="muted">Penjualan Offline akan mengurangi stok GUDANG UTAMA KHAYRA.</div></div><button id="saveSale" style="margin-top:14px">Simpan Penjualan</button><p id="saleMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Penjualan</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>SKU</th><th>Qty</th><th>Omzet</th><th>Estimasi laba</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></div>
+</div>
+<div id="purchases" class="section">
+<div class="layout"><div class="panel"><h3>Barang Masuk / Pembelian</h3><label>Tanggal</label><input id="bDate" type="date"><label>Supplier</label><input id="bSupplier" placeholder="Nama supplier"><label>SKU</label><select id="bSku"></select><label>Qty masuk</label><input id="bQty" type="number" min="1" value="1"><label>Harga modal per unit</label><input id="bCost" type="number" min="0"><button id="saveBuy" style="margin-top:14px">Simpan Barang Masuk</button><p id="buyMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Pembelian</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Supplier</th><th>SKU</th><th>Qty</th><th>Harga Modal</th></tr></thead><tbody id="buysTable"></tbody></table></div></div></div>
+</div>
+<div id="expenses" class="section">
+<div class="layout"><div class="panel"><h3>Catat Biaya Operasional</h3><label>Tanggal</label><input id="eDate" type="date"><label>Kategori</label><select id="eCategory"><option>Packaging</option><option>Iklan</option><option>Gaji</option><option>Transportasi</option><option>Sewa</option><option>Lainnya</option></select><label>Keterangan</label><input id="eNote"><label>Nominal</label><input id="eAmount" type="number" min="1"><button id="saveExpense" style="margin-top:14px">Simpan Biaya</button><p id="expenseMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Biaya</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody id="expensesTable"></tbody></table></div></div></div>
+</div>
+
+<div id="reports" class="section">
+ <div class="panel" style="margin-bottom:14px">
+  <h3>Laporan Penjualan & Margin</h3>
+  <p class="muted">Pilih rentang tanggal untuk menghitung omzet, estimasi HPP, biaya marketplace yang dicatat, laba transaksi, dan biaya operasional.</p>
+  <div class="formgrid">
+   <div><label>Dari tanggal</label><input id="rFrom" type="date"></div>
+   <div><label>Sampai tanggal</label><input id="rTo" type="date"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+   <button id="runReport">Tampilkan Laporan</button>
+   <button id="exportReport" class="secondary">Export CSV</button>
+  </div>
+  <p id="reportMsg" class="muted"></p>
+ </div>
+ <div class="grid">
+  <div class="card metric"><small>Omzet</small><strong id="rRevenue">Rp0</strong></div>
+  <div class="card metric"><small>Estimasi HPP</small><strong id="rCogs">Rp0</strong></div>
+  <div class="card metric"><small>Biaya marketplace tercatat</small><strong id="rFees">Rp0</strong></div>
+  <div class="card metric"><small>Laba transaksi</small><strong id="rGross">Rp0</strong></div>
+ </div>
+ <div class="grid">
+  <div class="card metric"><small>Biaya operasional</small><strong id="rExpenses">Rp0</strong></div>
+  <div class="card metric"><small>Estimasi laba bersih</small><strong id="rNet">Rp0</strong></div>
+  <div class="card metric"><small>Unit terjual</small><strong id="rUnits">0</strong></div>
+  <div class="card metric"><small>Margin bersih</small><strong id="rMargin">0%</strong></div>
+ </div>
+ <div class="panel" style="margin-bottom:14px">
+  <h3>Performa per Marketplace</h3>
+  <p class="muted">Biaya marketplace menggunakan nilai admin/komisi yang dimasukkan saat mencatat penjualan.</p>
+  <div class="tablewrap"><table><thead><tr><th>Channel</th><th>Qty</th><th>Omzet</th><th>Biaya marketplace</th><th>Estimasi laba</th><th>Margin</th></tr></thead><tbody id="channelReport"></tbody></table></div>
+ </div>
+ <div class="panel">
+  <h3>Produk dengan penjualan tertinggi</h3>
+  <div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Qty</th><th>Omzet</th><th>Estimasi laba</th></tr></thead><tbody id="productReport"></tbody></table></div>
+ </div>
+ <div class="notice">Catatan akurasi: HPP dihitung memakai harga modal produk yang tersimpan saat laporan dibuka. Untuk laporan akuntansi yang lebih akurat, perubahan modal dari waktu ke waktu perlu dicatat dengan metode persediaan (misalnya rata-rata tertimbang/FIFO). Biaya marketplace juga harus diisi sesuai potongan aktual setiap transaksi.</div>
+</div>
+
+
+<div id="stockcontrol" class="section">
+ <div class="panel" style="margin-bottom:14px">
+  <h3>Kontrol Persediaan</h3>
+  <p class="muted">Ringkasan kuantitas dan nilai persediaan berdasarkan data produk saat ini.</p>
+  <div class="grid">
+   <div class="card metric"><small>Total SKU</small><strong id="scSku">0</strong></div>
+   <div class="card metric"><small>Total unit</small><strong id="scUnits">0</strong></div>
+   <div class="card metric"><small>Nilai modal stok</small><strong id="scCost">Rp0</strong></div>
+   <div class="card metric"><small>Potensi omzet stok</small><strong id="scRetail">Rp0</strong></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button id="stockExport">Export Stok CSV</button>
+   <button class="secondary" id="stockPrint">Cetak Laporan Stok</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>Daftar Persediaan & Status</h3>
+  <input id="stockSearch" placeholder="Cari SKU, nama, warna, ukuran..." style="margin-bottom:10px">
+  <div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Warna</th><th>Ukuran</th><th>Stok</th><th>Min.</th><th>Modal/unit</th><th>Nilai stok</th><th>Harga jual</th><th>Status</th></tr></thead><tbody id="stockControlTable"></tbody></table></div>
+ </div>
+ <div class="notice">Nilai persediaan = stok saat ini × harga modal produk yang tersimpan. Potensi omzet = stok saat ini × harga jual. Ini bukan laba aktual dan belum memperhitungkan biaya penjualan.</div>
+</div>
+
+
+<div id="returns" class="section">
+ <div class="panel" style="margin-bottom:14px">
+  <h3>Retur & Pembatalan Pesanan</h3>
+  <p class="muted">Pilih transaksi dari riwayat penjualan. Retur dapat menambah stok kembali jika barang layak dijual. Pembatalan mengembalikan seluruh qty ke stok. Proses tidak menghapus riwayat penjualan.</p>
+  <div class="notice">Sebelum menggunakan fitur ini, jalankan SQL migrasi versi 9 pada Supabase. Jangan jalankan SQL schema lama ulang.</div>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>SKU</th><th>Qty terjual</th><th>Sudah diretur</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="returnableSales"></tbody></table></div>
+ </div>
+ <div class="panel">
+  <h3>Riwayat Retur & Pembatalan Offline</h3>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>SKU</th><th>Qty</th><th>Alasan</th><th>Stok kembali</th></tr></thead><tbody id="returnHistory"></tbody></table></div>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <h3>Retur Marketplace — Penerimaan Barang</h3>
+  <p class="muted">Catat retur pesanan marketplace terlebih dahulu. Retur yang belum diterima tidak menambah stok. Setelah barang benar-benar diterima, admin memeriksa kondisi dan mengonfirmasi barang layak jual atau rusak.</p>
+  <div class="formgrid">
+   <div><label>Pesanan marketplace</label><select id="mktReturnOrder"></select></div>
+   <div><label>Jumlah retur</label><input id="mktReturnQty" type="number" min="1" step="1" value="1"></div>
+   <div style="grid-column:1/-1"><label>Alasan retur</label><input id="mktReturnReason" placeholder="Contoh: salah ukuran / barang cacat / tidak sesuai"></div>
+  </div>
+  <button id="mktRegisterReturn">Catat Retur Marketplace</button>
+  <p id="mktReturnMsg" class="muted"></p>
+  <h4>Daftar Retur Marketplace</h4>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>No. Pesanan</th><th>SKU</th><th>Qty</th><th>Alasan</th><th>Status</th><th>Konfirmasi Admin</th></tr></thead><tbody id="mktReturnsTable"></tbody></table></div>
+  <div class="notice">Barang layak jual masuk ke GUDANG UTAMA KHAYRA setelah konfirmasi. Barang rusak tidak menambah stok. Alokasi stok empat toko Shopee tidak diubah.</div>
+ </div>
+</div>
+<div id="barcodes" class="section">
+ <div class="layout">
+  <div class="panel">
+   <h3>Buat / Cetak Label Barcode</h3>
+   <label>Pilih produk</label><select id="barcodeProduct"></select>
+   <label>Kode barcode</label><input id="barcodeValue" placeholder="Isi barcode atau gunakan SKU">
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button id="saveBarcode">Simpan Barcode</button><button class="secondary" id="printBarcode">Cetak Label</button>
+   </div>
+   <div id="barcodePreview" style="padding:18px;text-align:center;background:white;margin-top:12px;border:1px dashed #cbd5e1;border-radius:10px;min-height:100px"></div>
+   <p id="barcodeMsg" class="muted"></p>
+  </div>
+  <div class="panel">
+   <h3>Scan Barcode dengan Kamera</h3>
+   <p class="muted">Memerlukan browser yang mendukung BarcodeDetector dan izin kamera. Jika tidak tersedia, ketik atau gunakan scanner USB/Bluetooth yang bertindak seperti keyboard.</p>
+   <video id="barcodeVideo" playsinline muted style="width:100%;max-height:260px;background:#111;border-radius:10px"></video>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="startCamera">Aktifkan Kamera</button><button class="secondary" id="stopCamera">Matikan Kamera</button></div>
+   <p id="cameraMsg" class="muted"></p>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <h3>Daftar Barcode</h3>
+  <div class="tablewrap"><table><thead><tr><th>Barcode</th><th>SKU</th><th>Produk</th><th>Varian</th><th>Stok</th></tr></thead><tbody id="barcodeTable"></tbody></table></div>
+ </div>
+</div>
+
+<div id="marketplace" class="section">
+ <div class="panel" style="margin-bottom:14px"><h3>Impor Laporan Shopee & Marketplace</h3><p class="muted">Pilih laporan Excel (.xlsx) atau CSV langsung dari Seller Centre. Sistem membaca nomor pesanan, tanggal, SKU, variasi, jumlah, harga setelah diskon, dan transaksi saldo. Periksa pratinjau sebelum menyimpan.</p>
+ <div class="notice">Pesanan hanya masuk antrean rekonsiliasi dan tidak memotong stok. Laporan saldo masuk ke buku kas; penarikan saldo dicatat sebagai transfer keluar, bukan biaya/kerugian. Impor tidak mengaktifkan API marketplace dan tidak membutuhkan token.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="margin:0;min-width:220px">Jenis laporan<select id="shopeeReportType"><option value="orders">Laporan Pesanan Selesai</option><option value="balance">Laporan Transaksi Saldo</option><option value="generic">Template CSV Khayra</option></select></label><label style="margin:0;min-width:220px">File laporan<input id="orderCsv" type="file" accept=".xlsx,.xls,.csv" style="max-width:300px"></label><button id="previewShopee">Baca & Pratinjau</button></div>
+ <div id="shopeePreview" class="hidden" style="margin-top:14px"><div class="grid"><div class="card metric"><small>Baris terbaca</small><strong id="spRead">0</strong></div><div class="card metric"><small>Data valid</small><strong id="spValid">0</strong></div><div class="card metric"><small>Duplikat file</small><strong id="spDup">0</strong></div><div class="card metric"><small>Perlu diperiksa</small><strong id="spSkip">0</strong></div></div><div class="tablewrap"><table><thead id="spHead"></thead><tbody id="spBody"></tbody></table></div><button id="commitShopee" style="margin-top:12px">Simpan Data Impor</button></div>
+ <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="downloadOrderTemplate">Unduh Template CSV Umum</button></div><p id="marketMsg" class="muted"></p></div>
+ <div class="panel"><h3>Antrean Pesanan & Rekonsiliasi</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>No. Pesanan</th><th>SKU</th><th>Qty</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="marketOrdersTable"></tbody></table></div></div>
+</div>
+<div id="multishop" class="section">
+ <div class="notice"><b>Multi-Shop Shopee · 4 Toko</b><br>Kelola identitas toko dan alokasi stok internal. Alokasi hanya dilakukan Admin. File ini mengubah saldo internal saja dan BELUM mengubah stok Seller Centre. Jangan anggap alokasi selesai di Shopee sebelum sinkronisasi API dan konfirmasi berhasil tersedia.</div>
+ <div class="layout">
+  <div class="panel"><h3>Hubungkan Toko Shopee melalui Otorisasi Resmi</h3>
+   <label>Kode toko (unik)</label><input id="msCode" placeholder="KHAYRA_1">
+   <label>Nama toko</label><input id="msName" placeholder="KHAYRA OFFICIAL">
+   <label>Link toko Shopee</label><input id="msShopUrl" type="url" placeholder="https://shopee.co.id/nama-toko">
+   <button id="msConnectShopee" style="margin-top:12px">Hubungkan ke Shopee</button><p id="msShopMsg" class="muted">Setelah diklik, kamu akan diarahkan ke halaman persetujuan resmi Shopee. Shop ID dan token diterima otomatis melalui callback jika Open Platform sudah dikonfigurasi.</p>
+  </div>
+  <div class="panel"><h3>Stok Awal Fisik Gudang</h3>
+   <label>Pilih SKU / variasi</label><select id="msOpeningProduct"></select>
+   <label>Jumlah fisik saat ini</label><input id="msOpeningQty" type="number" min="0" step="1" value="0">
+   <button id="msSetOpening" style="margin-top:12px">Simpan Stok Gudang</button><p id="msOpeningMsg" class="muted"></p>
+   <small class="muted">Masukkan hasil hitung fisik gudang. Nilai ini menjadi saldo dasar sebelum alokasi ke toko.</small>
+  </div>
+  <div class="panel"><h3>Alokasi Stok Gudang ke Toko</h3>
+   <label>Pilih toko</label><select id="msShopSelect"></select>
+   <label>Pilih SKU / variasi</label><select id="msProductSelect"></select>
+   <label>Jumlah alokasi</label><input id="msQty" type="number" min="1" step="1" value="1">
+   <button id="msAllocate" style="margin-top:12px">Alokasikan Stok</button><p id="msAllocMsg" class="muted"></p>
+   <small class="muted">Syarat: saldo awal gudang SKU tersebut sudah dicatat di buku stok v11.1.</small>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h3>Daftar Toko (maksimal 4)</h3><div class="tablewrap"><table><thead><tr><th>Kode</th><th>Nama Toko</th><th>Shop ID</th><th>Status</th><th>Terakhir Sinkron</th></tr></thead><tbody id="msShopsTable"></tbody></table></div><p id="msCount" class="muted"></p></div>
+ <div class="panel" style="margin-top:14px"><h3>Saldo Alokasi per Toko</h3><div class="tablewrap"><table><thead><tr><th>Toko</th><th>SKU</th><th>Variasi</th><th>Saldo Alokasi</th></tr></thead><tbody id="msStockTable"></tbody></table></div></div>
+ <div class="notice">Otorisasi memakai backend Supabase Edge Functions. Partner Key dan token tidak pernah dimasukkan ke halaman ini. Link toko hanya menjadi identitas awal; Shop ID resmi diterima dari callback Shopee.</div>
+</div>
+<div id="finance" class="section">
+ <div class="layout"><div class="panel"><h3>Catat Arus Kas</h3><label>Tanggal</label><input id="fDate" type="date"><label>Jenis</label><select id="fType"><option value="in">Kas masuk</option><option value="out">Kas keluar</option></select><label>Kategori</label><select id="fCategory"><option>Modal pemilik</option><option>Setoran marketplace</option><option>Pelunasan supplier</option><option>Utang</option><option>Piutang</option><option>Pajak</option><option>Lainnya</option></select><label>Keterangan</label><input id="fNote"><label>Nominal</label><input id="fAmount" type="number" min="1"><button id="saveFinance" style="margin-top:14px">Simpan Arus Kas</button><p id="financeMsg" class="muted"></p></div>
+ <div class="panel"><h3>Ringkasan Arus Kas</h3><div class="grid"><div class="card metric"><small>Kas masuk</small><strong id="fIn">Rp0</strong></div><div class="card metric"><small>Kas keluar</small><strong id="fOut">Rp0</strong></div><div class="card metric"><small>Saldo bersih</small><strong id="fNet">Rp0</strong></div><div class="card metric"><small>Transaksi</small><strong id="fCount">0</strong></div></div><button id="exportFinance" class="secondary">Export CSV</button></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Riwayat Arus Kas</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody id="financeTable"></tbody></table></div></div>
+ <div class="notice">Arus kas adalah catatan uang masuk/keluar aktual. Jangan masukkan transaksi yang sama di sini dan di biaya operasional jika ingin menghindari hitung ganda. Laporan laba rugi dan arus kas adalah dua laporan berbeda.</div>
+</div>
+<div id="warehouses" class="section">
+ <div class="layout"><div class="panel"><h3>Tambah Gudang</h3><label>Nama gudang</label><input id="wName" placeholder="Gudang Utama"><label>Lokasi / catatan</label><input id="wLocation" placeholder="Bandung"><button id="saveWarehouse" style="margin-top:14px">Simpan Gudang</button><p id="warehouseMsg" class="muted"></p></div><div class="panel"><h3>Daftar Gudang</h3><div class="tablewrap"><table><thead><tr><th>Gudang</th><th>Lokasi</th><th>Dibuat</th></tr></thead><tbody id="warehouseTable"></tbody></table></div></div></div>
+ <div class="notice">Versi 10 menambahkan master gudang dan pencatatan transfer. Saldo gudang per SKU memerlukan proses pemetaan stok awal; stok global versi lama tidak akan dipindahkan otomatis tanpa konfirmasi agar angka lama tidak berubah.</div>
+ <div class="panel" style="margin-top:14px"><h3>Saldo SKU per Gudang & Transfer</h3><div class="formgrid">
+ <div><label>Gudang</label><select id="wiWarehouse"></select></div><div><label>Produk / SKU</label><select id="wiProduct"></select></div><div><label>Saldo awal / koreksi gudang</label><input id="wiQty" type="number" min="0" value="0"></div><div style="align-self:end"><button id="saveWarehouseQty">Simpan Saldo Gudang</button></div>
+ <div><label>Gudang asal</label><select id="wtFrom"></select></div><div><label>Gudang tujuan</label><select id="wtTo"></select></div><div><label>Produk</label><select id="wtProduct"></select></div><div><label>Qty transfer</label><input id="wtQty" type="number" min="1" value="1"></div><div class="full"><label>Catatan transfer</label><input id="wtNote"></div><div class="full"><button id="doWarehouseTransfer">Proses Transfer</button></div>
+ </div><p id="warehouseTransferMsg" class="muted"></p><h4>Saldo per Gudang</h4><div class="tablewrap"><table><thead><tr><th>Gudang</th><th>SKU</th><th>Produk</th><th>Qty</th></tr></thead><tbody id="warehouseInventoryTable"></tbody></table></div><h4>Riwayat Transfer</h4><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th>SKU</th><th>Qty</th><th>Catatan</th></tr></thead><tbody id="warehouseTransfersTable"></tbody></table></div></div>
+</div>
+<div id="team" class="section"><div class="panel"><h3>Pengguna & Hak Akses</h3><p>Pengelolaan akun dilakukan oleh admin melalui Supabase Authentication. Role yang didukung: <b>admin</b>, <b>staff</b>, dan <b>viewer</b>. Admin dapat mengundang pengguna melalui dashboard Supabase. RLS database membatasi data berdasarkan organisasi dan hak akses.</p><p class="muted">Jangan bagikan Supabase service-role key di aplikasi browser. Hanya URL project dan anon/publishable key yang boleh dipasang di konfigurasi publik.</p></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>"Rp"+Number(n||0).toLocaleString("id-ID"), today=()=>new Date().toISOString().slice(0,10);
+let khayraInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();khayraInstallPrompt=e;document.getElementById("installBar")?.classList.add("show")});document.getElementById("installApp")?.addEventListener("click",async()=>{if(!khayraInstallPrompt){alert("Buka menu Chrome lalu pilih Install app atau Tambahkan ke layar utama.");return}khayraInstallPrompt.prompt();await khayraInstallPrompt.userChoice;khayraInstallPrompt=null;document.getElementById("installBar").classList.remove("show")});if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+const CONFIG={
+  SUPABASE_URL:"https://erdmwmjqqmtbknlmrtsv.supabase.co",
+  SUPABASE_ANON_KEY:"sb_publishable_t8wI5Lj2F72xWuXrP5G-3A_vEjmXFE9"
+};let sb=null, me=null, profile=null, org=null, products=[];
+
+function msg(id,t){
+  const el=$(id);
+  if(el)el.textContent=t;
+  else console.warn("Elemen tidak ditemukan:",id,t)
+}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function init(){
+ if(!window.supabase){$("authMsg").textContent="Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";return}
+ if(!CONFIG.SUPABASE_ANON_KEY){$("authMsg").textContent="Konfigurasi Supabase Produksi belum lengkap.";return}
+ sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+ const {data:{session}}=await sb.auth.getSession();if(session)await enter(session.user);
+ sb.auth.onAuthStateChange((_e,s)=>{
+   if(s && s.user){enter(s.user)}
+   else{
+     me=null; profile=null; org=null;
+     $("app").classList.add("hidden");
+     $("userArea").classList.add("hidden");
+     $("auth").classList.remove("hidden");
+     msg("authMsg","Silakan masuk menggunakan akun Admin Khayra.");
+   }
+ });
+}
+async function enter(user){
+ me=user;let {data:p,error}=await sb.from("profiles").select("*").eq("id",user.id).single();
+ if(error||!p){$("authMsg").textContent="Profil belum tersedia. Minta admin organisasi menambahkan akun ini.";return}
+ profile=p;org=p.org_id;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("userArea").classList.remove("hidden");$("who").textContent=(p.full_name||user.email)+" · "+p.role;
+ $("setupNotice").classList.toggle("hidden",p.role!=="admin");
+ $("sDate").value=$("bDate").value=$("eDate").value=$("fDate").value=today(); $("rFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10); $("rTo").value=today();
+ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+ await refresh();
+}
+async function refresh(){await Promise.all([loadProducts(),loadSales(),loadPurchases(),loadExpenses(),loadMarketplaceOrders(),loadFinance(),loadMarketplaceReturns()]);await loadWarehouses();await loadMultiShop();renderDashboard();if($("reports"))renderReport()}
+async function loadProducts(){
+ let r=await sb.from("products").select("*").eq("org_id",org).order("sku");
+ if(r.error)return msg("productMsg",r.error.message);
+ products=r.data||[];
+ // Stok gudang selalu dibaca dari warehouse_inventory.
+ // Jika belum ada saldo gudang, semua stok ditampilkan 0.
+ // Tidak boleh fallback ke products.stock karena angka itu bisa merupakan data lama.
+ const ir=await sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org);
+ if(ir.error){msg("productMsg","Gagal membaca saldo gudang: "+ir.error.message);return}
+ const totals={};
+ (ir.data||[]).forEach(x=>{totals[x.product_id]=(totals[x.product_id]||0)+Number(x.qty||0)});
+ products.forEach(p=>{p.stock=Number(totals[p.id]||0)});
+ $("productsTable").innerHTML=products.map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td style="color:${p.stock<=p.min_stock?'#b93838':'#16804a'}">${p.stock}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button type="button" class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada produk / SKU.</td></tr>';
+ ["sSku","bSku","barcodeProduct"].forEach(id=>$(id).innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join(""));
+ renderBarcodeList();
+}
+async function loadSales(){
+ const r=await sb.from("sales").select("*,products(sku,name,cost,barcode)").eq("org_id",org).order("sold_at",{ascending:false});
+ // Tabel sales lama boleh tidak dapat dibaca oleh role saat ini.
+ // Jangan hentikan pemuatan riwayat penjualan langsung jika query legacy ditolak RLS.
+ const legacyError=r.error;
+ const legacy=legacyError?[]:(r.data||[]);
+ if(legacyError) console.warn("Riwayat marketplace/legacy sales tidak dapat dibaca:",legacyError.message);
+ const [dr,ir]=await Promise.all([
+  sb.from("ki_direct_sales").select("id,receipt_no,created_at,payment_method,bank_name,transfer_reference,note,status,total").eq("org_id",org).order("created_at",{ascending:false}),
+  sb.from("ki_direct_sale_items").select("id,sale_id,product_id,qty,unit_price,unit_cost,products(sku,name,cost,barcode)").eq("org_id",org)
+ ]);
+ let direct=[];
+ if(!dr.error&&!ir.error){
+  const headers=new Map((dr.data||[]).map(x=>[x.id,x]));
+  direct=(ir.data||[]).filter(x=>headers.has(x.sale_id)).map(x=>{
+   const head=headers.get(x.sale_id);
+   return {id:"direct:"+head.id,direct_sale_id:head.id,source:"direct",sale_status:head.status,sold_at:String(head.created_at||"").slice(0,10),channel:"Offline",qty:Number(x.qty||0),unit_price:Number(x.unit_price||0),fee:0,product_id:x.product_id,products:x.products||{cost:x.unit_cost},receipt_no:head.receipt_no,payment_method:head.payment_method,bank_name:head.bank_name,transfer_reference:head.transfer_reference,note:head.note};
+  });
+ } else {
+  console.warn("Riwayat penjualan Offline belum dapat dibaca:",dr.error?.message||ir.error?.message);
+ }
+ const a=[...legacy,...direct].sort((x,y)=>String(y.sold_at||"").localeCompare(String(x.sold_at||"")));
+ window._sales=a;
+ let [cr,rr]=await Promise.all([sb.from("sale_cancellations").select("sale_id,direct_sale_id,created_at,reason").eq("org_id",org),sb.from("sales_returns").select("sale_id,direct_sale_id,qty,restock,created_at,reason").eq("org_id",org)]);
+ window._cancellations=cr.data||[];window._returns=rr.data||[];
+ if(cr.error||rr.error){
+  const detail=[cr.error&&("sale_cancellations: "+cr.error.message),rr.error&&("sales_returns: "+rr.error.message)].filter(Boolean).join(" | ");
+  if($("returnHistory"))$("returnHistory").innerHTML=`<tr><td colspan="6" style="color:#f07178">Gagal memuat riwayat retur: ${esc(detail)}</td></tr>`;
+  if($("returnableSales"))$("returnableSales").innerHTML=`<tr><td colspan="7" style="color:#f07178">Gagal memuat status retur: ${esc(detail)}</td></tr>`;
+  return;
+ }
+ const cancelledKeys=new Set(window._cancellations.map(x=>x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id));
+ const returned=window._returns.reduce((m,x)=>{const k=x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id;m[k]=(m[k]||0)+Number(x.qty||0);return m;},{});
+ $("salesTable").innerHTML=a.map(x=>{
+  const isDirect=x.source==="direct";
+  const isCancelled=isDirect?x.sale_status==="cancelled":cancelledKeys.has(x.id);
+  const returnedQty=Number(returned[x.id]||0);
+  const fullyReturned=returnedQty>=Number(x.qty||0);
+  const status=isCancelled?"DIBATALKAN":fullyReturned?"RETUR PENUH":returnedQty>0?"RETUR SEBAGIAN":isDirect?"TERSIMPAN":"SELESAI";
+  const actions=(isCancelled||fullyReturned)?"-":returnedQty>0
+   ? `<button class="secondary" onclick="openReturn('${x.id}')">Lanjut Retur</button>`
+   : `<button class="secondary" onclick="openReturn('${x.id}')">Retur</button> <button class="danger" onclick="cancelSale('${x.id}')">Batalkan</button>`;
+  return `<tr><td>${esc(x.sold_at)}</td><td>${esc(x.channel)}</td><td>${esc(x.products?.sku)}</td><td>${x.qty}</td><td>${money(x.qty*x.unit_price)}</td><td>${money(x.qty*(x.unit_price-(x.products?.cost??x.products?.unit_cost??0))-x.fee)}</td><td>${status}</td><td>${actions}</td></tr>`;
+ }).join("");
+ renderReturnTables();
+ if(legacyError)msg("saleMsg","Riwayat Offline dimuat. Riwayat tabel sales lama tidak tersedia untuk akun ini: "+legacyError.message);
+ renderReturnTables();
+}
+async function loadPurchases(){
+ if(!sb||!org)return;
+ const body=$("buysTable");
+ const result=await sb.from("purchases")
+  .select("id,purchased_at,supplier,qty,unit_cost,product_id,products(sku)")
+  .eq("org_id",org)
+  .order("purchased_at",{ascending:false})
+  .limit(500);
+ if(result.error){
+  body.innerHTML=`<tr><td colspan="5" style="color:#f07178">Gagal memuat riwayat pembelian: ${esc(result.error.message)} · Kode: ${esc(result.error.code||"-")}</td></tr>`;
+  window._buys=[];
+  if($("buyMsg"))msg("buyMsg","Pembacaan riwayat gagal: "+result.error.message);
+  return;
+ }
+ window._buys=result.data||[];
+ body.innerHTML=window._buys.map(x=>`<tr><td>${esc(x.purchased_at)}</td><td>${esc(x.supplier)}</td><td>${esc(x.products?.sku||x.product_id)}</td><td>${Number(x.qty)}</td><td>${money(x.unit_cost)}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada pembelian yang terbaca untuk organisasi ini.</td></tr>';
+ if($("buyMsg") && $("buyMsg").textContent.includes("Pembacaan riwayat gagal")){
+  msg("buyMsg","Riwayat pembelian berhasil dimuat.");
+ }
+}
+async function loadExpenses(){let r=await sb.from("expenses").select("*").eq("org_id",org).order("spent_at",{ascending:false});if(r.error)return;$("expensesTable").innerHTML=(r.data||[]).map(x=>`<tr><td>${x.spent_at}</td><td>${esc(x.category)}</td><td>${esc(x.note)}</td><td>${money(x.amount)}</td></tr>`).join("");window._expenses=r.data||[]}
+
+let khCharts={};
+function khChart(id,type,data,options={}){
+ const el=$(id); if(!el||!window.Chart)return;
+ if(khCharts[id])khCharts[id].destroy();
+ Chart.defaults.color="#91a0b8";Chart.defaults.borderColor="#26344a";
+ Chart.defaults.font.family="Inter,Segoe UI,Arial";
+ khCharts[id]=new Chart(el,{type,data,options:{responsive:true,maintainAspectRatio:false,
+   plugins:{legend:{labels:{boxWidth:9,usePointStyle:true,padding:14,font:{size:10}}}},
+   scales:type==="doughnut"?{}:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#26344a"}}},
+   ...options}});
+}
+function renderKhayraCharts(){
+ const salesRows=window._sales||[], buys=window._buys||[];
+ const byDate={}; salesRows.forEach(x=>{let d=String(x.sold_at||"").slice(0,10);if(d)byDate[d]=(byDate[d]||0)+Number(x.qty||0)*Number(x.unit_price||0)});
+ const dates=Object.keys(byDate).sort().slice(-14);
+ khChart("khTrendChart","line",{labels:dates.length?dates:["Belum ada data"],datasets:[{label:"Penjualan",data:dates.map(d=>byDate[d]),borderColor:"#d6ad55",backgroundColor:"#d6ad5522",fill:true,tension:.35,pointRadius:3}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}}}});
+ const low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)).reduce((a,p)=>a+Number(p.stock||0),0);
+ const out=products.filter(p=>Number(p.stock)<=0).length;
+ const safe=products.filter(p=>Number(p.stock)>Number(p.min_stock||0)).reduce((a,p)=>a+Number(p.stock||0),0);
+ khChart("khStockChart","doughnut",{labels:["Stok aman","Stok menipis","SKU habis"],datasets:[{data:[safe,low,out],backgroundColor:["#4e8cff","#d6ad55","#f07178"],borderColor:"#111827",borderWidth:4,cutout:"68%"}]},{plugins:{legend:{position:"bottom"}}});
+ const channels={};salesRows.forEach(x=>{let k=x.channel||"Lainnya";channels[k]=(channels[k]||0)+Number(x.qty||0)*Number(x.unit_price||0)});
+ const ch=Object.entries(channels).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ khChart("khChannelChart","bar",{labels:ch.length?ch.map(x=>x[0]):["Belum ada data"],datasets:[{data:ch.map(x=>x[1]),backgroundColor:["#d6ad55","#4e8cff","#49c4dc","#7185a7","#39c58a","#9b83d6"],borderRadius:5}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}},y:{grid:{display:false}}}});
+ const sold={};salesRows.forEach(x=>{let k=x.sku||"SKU";sold[k]=(sold[k]||0)+Number(x.qty||0)});
+ const top=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ khChart("khProductChart","bar",{labels:top.length?top.map(x=>x[0]):["Belum ada data"],datasets:[{data:top.map(x=>x[1]),backgroundColor:"#4e8cff",borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}});
+ const cost=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0);
+ const retail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
+ khChart("khValueChart","bar",{labels:["Modal","Potensi jual"],datasets:[{data:[cost,retail],backgroundColor:["#d6ad55","#4e8cff"],borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}}}});
+}
+
+function renderDashboard(){let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),sales=(window._sales||[]).reduce((a,x)=>a+x.qty*x.unit_price,0),exp=(window._expenses||[]).reduce((a,x)=>a+x.amount,0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);$("mSku").textContent=products.length;$("mStock").textContent=stock;$("mSales").textContent=money(sales);$("mExpense").textContent=money(exp);$("mLowStock").textContent=low.length;$("mOutStock").textContent=out.length;$("mStockValue").textContent=money(stockValue);$("mStockRetail").textContent=money(stockRetail);$("lowStockTable").innerHTML=[...out,...low].sort((a,b)=>Number(a.stock)-Number(b.stock)).map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${p.stock<=0?"HABIS":"MENIPIS"}</td></tr>`).join("")||`<tr><td colspan="7">Semua stok berada di atas batas minimum.</td></tr>`;renderStockControl();let rows=[...(window._sales||[]).map(x=>({date:x.sold_at,kind:"Penjualan",detail:x.channel,amount:x.qty*x.unit_price})),...(window._buys||[]).map(x=>({date:x.purchased_at,kind:"Pembelian",detail:x.supplier,amount:x.qty*x.unit_cost})),...(window._expenses||[]).map(x=>({date:x.spent_at,kind:"Biaya",detail:x.category,amount:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);$("activity").innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${esc(x.detail)}</td><td>${money(x.amount)}</td></tr>`).join("");renderKhayraCharts()}
+
+
+
+let cameraStream=null, scanTimer=null;
+function renderBarcodeList(){
+ if(!$("barcodeTable"))return;
+ $("barcodeTable").innerHTML=products.filter(p=>p.barcode).map(p=>`<tr><td>${esc(p.barcode)}</td><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td>${p.stock}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada barcode tersimpan.</td></tr>';
+ const p=products.find(x=>x.id===$("barcodeProduct")?.value)||products[0];
+ if(p&&$("barcodeValue")&&!$("barcodeValue").dataset.edited){$("barcodeValue").value=p.barcode||p.sku;renderBarcodePreview()}
+}
+function renderBarcodePreview(){
+ const value=$("barcodeValue").value.trim();
+ if(!value){$("barcodePreview").innerHTML="Masukkan kode barcode.";return}
+ if(!window.JsBarcode){$("barcodePreview").textContent=value+" (library barcode belum dimuat)";return}
+ $("barcodePreview").innerHTML='<svg id="barcodeSvg"></svg>';
+ try{JsBarcode("#barcodeSvg",value,{format:"CODE128",displayValue:true,height:58,margin:8});}catch(e){$("barcodePreview").textContent="Kode tidak dapat dibuat. Periksa isi barcode."}
+}
+async function saveBarcode(){
+ const p=products.find(x=>x.id===$("barcodeProduct").value),barcode=$("barcodeValue").value.trim();
+ if(!p||!barcode)return msg("barcodeMsg","Pilih produk dan isi barcode.");
+ const {error}=await sb.from("products").update({barcode}).eq("id",p.id).eq("org_id",org);
+ msg("barcodeMsg",error?error.message:"Barcode berhasil disimpan.");
+ if(!error){$("barcodeValue").dataset.edited="";await refresh();$("barcodeProduct").value=p.id}
+}
+function printBarcode(){
+ renderBarcodePreview();
+ const htmlLabel=$("barcodePreview").innerHTML, p=products.find(x=>x.id===$("barcodeProduct").value);
+ if(!p)return;
+ const w=window.open("","_blank");if(!w)return alert("Izinkan pop-up untuk mencetak label.");
+ w.document.write('<html><head><title>Label Barcode</title><style>body{font-family:Arial;text-align:center;padding:10mm}.label{width:55mm;padding:4mm;border:1px solid #ddd}h4{margin:0 0 4px;font-size:12px}</style></head><body><div class="label"><h4>'+esc(p.name)+' · '+esc(p.sku)+'</h4>'+htmlLabel+'</div></body></html>');w.document.close();w.print();
+}
+function resolveBarcode(value){
+ const v=String(value||"").trim().toLowerCase();
+ const p=products.find(x=>String(x.barcode||"").toLowerCase()===v||String(x.sku||"").toLowerCase()===v);
+ if(!p){msg("saleMsg","Barcode/SKU tidak ditemukan. Daftarkan barcode pada menu Barcode.");return}
+ $("sSku").value=p.id;$("sPrice").value=p.price;$("saleBarcode").value=value;
+ msg("saleMsg",`Produk dipilih: ${p.name} · ${p.color}/${p.size} · stok ${p.stock}`);
+}
+function stopCamera(){
+ if(scanTimer)clearTimeout(scanTimer);scanTimer=null;
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+ if($("barcodeVideo"))$("barcodeVideo").srcObject=null;
+}
+async function startCamera(){
+ if(!("BarcodeDetector" in window)){msg("cameraMsg","Browser ini belum mendukung pembacaan barcode kamera. Gunakan scanner USB/Bluetooth atau input manual.");return}
+ try{
+  const detector=new BarcodeDetector({formats:["code_128","ean_13","ean_8","upc_a","upc_e","qr_code"]});
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  $("barcodeVideo").srcObject=cameraStream;await $("barcodeVideo").play();msg("cameraMsg","Kamera aktif. Arahkan barcode ke kamera.");
+  const scan=async()=>{if(!cameraStream)return;try{const codes=await detector.detect($("barcodeVideo"));if(codes.length){const val=codes[0].rawValue;stopCamera();msg("cameraMsg","Barcode terbaca: "+val);resolveBarcode(val);return}}catch(e){}scanTimer=setTimeout(scan,250)};
+  scan();
+ }catch(e){msg("cameraMsg","Kamera tidak dapat diaktifkan: "+e.message)}
+}
+function renderReturnTables(){
+ if(!$("returnableSales"))return;
+ const cancelled=new Set((window._cancellations||[]).map(x=>x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id));
+ const returned=(window._returns||[]).reduce((m,x)=>{const k=x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id;m[k]=(m[k]||0)+Number(x.qty||0);return m;},{});
+ const rows=(window._sales||[]);
+ $("returnableSales").innerHTML=rows.map(x=>{
+  const isCancelled=x.source==="direct"?x.sale_status==="cancelled":cancelled.has(x.id);
+  const q=returned[x.id]||0;
+  const status=isCancelled?"DIBATALKAN":q>=x.qty?"RETUR PENUH":q?"RETUR SEBAGIAN":"AKTIF";
+  const available=!isCancelled&&q<Number(x.qty);
+  return `<tr><td>${esc(x.sold_at)}</td><td>${esc(x.channel)}</td><td>${esc(x.products?.sku)}</td><td>${x.qty}</td><td>${q}</td><td>${status}</td><td>${available?`<button class="secondary" onclick="openReturn('${x.id}')">Proses Retur</button> <button class="danger" onclick="cancelSale('${x.id}')">Batalkan</button>`:"-"}</td></tr>`;
+ }).join("")||'<tr><td colspan="7">Belum ada transaksi yang dapat diproses.</td></tr>';
+ const ret=(window._returns||[]).map(x=>{
+  const key=x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id;
+  const sale=rows.find(s=>s.id===key);
+  return {date:x.created_at||"",kind:"Retur",sku:sale?.products?.sku||"",qty:x.qty,reason:x.reason||"",restock:x.restock?"Ya":"Tidak"};
+ }).concat((window._cancellations||[]).map(x=>{
+  const key=x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id;
+  const sale=rows.find(s=>s.id===key);
+  return {date:x.created_at||"",kind:"Pembatalan",sku:sale?.products?.sku||"",qty:sale?.qty||"",reason:x.reason||"",restock:"Ya"};
+ }));
+ $("returnHistory").innerHTML=ret.map(x=>`<tr><td>${x.date?String(x.date).slice(0,10):"-"}</td><td>${x.kind}</td><td>${esc(x.sku)}</td><td>${x.qty}</td><td>${esc(x.reason)}</td><td>${x.restock}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada retur atau pembatalan.</td></tr>';
+}
+async function openReturn(saleId){
+ const sale=(window._sales||[]).find(x=>x.id===saleId);if(!sale)return;
+ if(sale.source!=="direct" && String(sale.channel||"").toLowerCase().startsWith("shopee -")){
+  alert("Retur Shopee diproses melalui menu Retur Marketplace. Jangan gunakan retur penjualan lama.");
+  return;
+ }
+ const cancelled=sale.source==="direct"
+  ? sale.sale_status==="cancelled"
+  : (window._cancellations||[]).some(x=>x.sale_id===saleId);
+ if(cancelled)return alert("Transaksi sudah dibatalkan.");
+ const already=(window._returns||[]).filter(x=>(sale.source==="direct"?x.direct_sale_id===sale.direct_sale_id:x.sale_id===saleId)).reduce((a,x)=>a+Number(x.qty||0),0);
+ const remaining=Number(sale.qty)-already;if(remaining<=0)return alert("Seluruh qty transaksi sudah diretur.");
+ const qtyRaw=prompt(`Retur ${sale.products?.sku||""}. Sisa yang dapat diretur: ${remaining}. Masukkan qty:`,String(remaining));if(qtyRaw===null)return;
+ const qty=Number(qtyRaw);if(!Number.isInteger(qty)||qty<1||qty>remaining)return alert("Qty retur tidak valid.");
+ const reason=prompt("Alasan retur (contoh: salah ukuran / cacat):","Retur pelanggan");if(reason===null)return;
+ const restock=confirm("Apakah barang kembali dalam kondisi layak jual? OK = stok gudang ditambahkan. Cancel = barang tidak masuk stok.");
+ const rpc=sale.source==="direct"?"ki_process_direct_sale_return":"process_sale_return";
+ const args=sale.source==="direct"
+  ? {p_direct_sale_id:sale.direct_sale_id,p_qty:qty,p_reason:reason,p_restock:restock}
+  : {p_sale_id:saleId,p_qty:qty,p_reason:reason,p_restock:restock};
+ const {error}=await sb.rpc(rpc,args);
+ if(error)alert("Retur gagal: "+error.message);else alert("Retur berhasil dicatat.");
+ await refresh();
+}
+async function cancelSale(saleId){
+ const sale=(window._sales||[]).find(x=>x.id===saleId);if(!sale)return;
+ const already=(window._returns||[]).some(x=>sale.source==="direct"?x.direct_sale_id===sale.direct_sale_id:x.sale_id===saleId);
+ if(already)return alert("Transaksi sudah memiliki retur. Pembatalan penuh tidak dapat dilakukan.");
+ if(sale.source==="direct"&&sale.sale_status==="cancelled")return alert("Transaksi Offline sudah dibatalkan.");
+ if(sale.source!=="direct"&&(window._cancellations||[]).some(x=>x.sale_id===saleId))return alert("Transaksi sudah dibatalkan.");
+ const isShopee=sale.source!=="direct" && String(sale.channel||"").toLowerCase().startsWith("shopee -");
+ const consequence=isShopee?"Stok dikembalikan ke alokasi toko Shopee asal, bukan ke gudang.":"Stok dikembalikan ke GUDANG UTAMA KHAYRA.";
+ if(!confirm(`Batalkan seluruh penjualan SKU ${sale.products?.sku||""} sebanyak ${sale.qty} unit? ${consequence}`))return;
+ const reason=prompt("Alasan pembatalan:","Pesanan dibatalkan");if(reason===null)return;
+ const rpc=sale.source==="direct"?"ki_cancel_direct_sale":(isShopee?"ki_cancel_shopee_sale":"cancel_sale_and_restore_stock");
+ const args=sale.source==="direct"?{p_direct_sale_id:sale.direct_sale_id,p_reason:reason}:{p_sale_id:saleId,p_reason:reason};
+ const {error}=await sb.rpc(rpc,args);
+ if(error)alert("Pembatalan gagal: "+error.message);else alert(isShopee?"Pembatalan dicatat. Stok kembali ke alokasi toko asal.":"Pembatalan berhasil dicatat dan stok gudang dikembalikan.");
+ await refresh();
+}
+
+function renderStockControl(){
+ const stock=products.reduce((a,p)=>a+Number(p.stock||0),0);
+ const cost=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0);
+ const retail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
+ $("scSku").textContent=products.length;$("scUnits").textContent=stock;$("scCost").textContent=money(cost);$("scRetail").textContent=money(retail);
+ const q=($("stockSearch")?.value||"").toLowerCase();
+ const rows=products.filter(p=>[p.sku,p.name,p.color,p.size].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(a.sku).localeCompare(String(b.sku)));
+ $("stockControlTable").innerHTML=rows.map(p=>{const value=Number(p.stock||0)*Number(p.cost||0);const status=Number(p.stock)<=0?"HABIS":Number(p.stock)<=Number(p.min_stock||0)?"MENIPIS":"AMAN";return `<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${money(p.cost)}</td><td>${money(value)}</td><td>${money(p.price)}</td><td>${status}</td></tr>`}).join("")||'<tr><td colspan="10">Produk tidak ditemukan.</td></tr>';
+}
+function exportStockCSV(){
+ const rows=[["SKU","Nama Produk","Warna","Ukuran","Stok","Stok Minimum","Modal per Unit","Nilai Persediaan","Harga Jual","Potensi Omzet","Status"]];
+ products.forEach(p=>{const v=Number(p.stock||0)*Number(p.cost||0);rows.push([p.sku,p.name,p.color,p.size,p.stock,p.min_stock,p.cost,v,p.price,Number(p.stock||0)*Number(p.price||0),Number(p.stock)<=0?"HABIS":Number(p.stock)<=Number(p.min_stock||0)?"MENIPIS":"AMAN"])});
+ const csv=rows.map(row=>row.map(v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Stok_Khayra_"+today()+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+$("stockSearch").addEventListener("input",renderStockControl);
+$("stockExport").onclick=exportStockCSV;
+$("stockPrint").onclick=()=>{const w=window.open("","_blank");if(!w)return alert("Izinkan pop-up untuk mencetak laporan.");w.document.write("<html><head><title>Laporan Stok Khayra</title><style>body{font:12px Arial;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px;text-align:left}h2{margin-bottom:4px}</style></head><body><h2>KHAYRA - LAPORAN PERSEDIAAN</h2><p>Tanggal: "+today()+"</p>"+$("stockControlTable").parentElement.innerHTML+"</body></html>");w.document.close();w.print()};
+
+function inDateRange(date,from,to){return (!from||date>=from)&&(!to||date<=to)}
+function reportRows(){
+ const from=$("rFrom").value,to=$("rTo").value;
+ const sales=(window._sales||[]).filter(x=>inDateRange(x.sold_at,from,to));
+ const expenses=(window._expenses||[]).filter(x=>inDateRange(x.spent_at,from,to));
+ const cancelled=new Set((window._cancellations||[]).map(x=>x.sale_id));
+ const returned=(window._returns||[]).reduce((m,x)=>(m[x.sale_id]=(m[x.sale_id]||0)+Number(x.qty||0),m),{});
+ const activeSales=sales.filter(x=>!cancelled.has(x.id));
+ const netQty=x=>Math.max(0,Number(x.qty||0)-Number(returned[x.id]||0));
+ const revenue=activeSales.reduce((a,x)=>a+netQty(x)*(Number(x.unit_price)||0),0);
+ const cogs=activeSales.reduce((a,x)=>a+netQty(x)*(Number(x.products?.cost)||0),0);
+ const fees=activeSales.reduce((a,x)=>a+(Number(x.fee)||0)*(Number(x.qty||0)?netQty(x)/Number(x.qty):0),0);
+ const gross=revenue-cogs-fees;
+ const exp=expenses.reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const units=activeSales.reduce((a,x)=>a+netQty(x),0);
+ return {sales:activeSales,expenses,returned,cancelled,revenue,cogs,fees,gross,exp,net:gross-exp,units,margin:revenue?((gross-exp)/revenue*100):0};
+}
+function renderReport(){
+ const r=reportRows();
+ $("rRevenue").textContent=money(r.revenue);$("rCogs").textContent=money(r.cogs);
+ $("rFees").textContent=money(r.fees);$("rGross").textContent=money(r.gross);
+ $("rExpenses").textContent=money(r.exp);$("rNet").textContent=money(r.net);
+ $("rUnits").textContent=r.units;$("rMargin").textContent=r.margin.toFixed(1)+"%";
+ const channels={};
+ r.sales.forEach(x=>{const k=x.channel||"Lainnya";if(!channels[k])channels[k]={qty:0,revenue:0,cogs:0,fees:0};const a=channels[k];const q=Math.max(0,Number(x.qty||0)-Number(r.returned[x.id]||0));a.qty+=q;a.revenue+=q*(Number(x.unit_price)||0);a.cogs+=q*(Number(x.products?.cost)||0);a.fees+=Number(x.fee||0)*(Number(x.qty||0)?q/Number(x.qty):0);});
+ $("channelReport").innerHTML=Object.entries(channels).sort((a,b)=>b[1].revenue-a[1].revenue).map(([k,a])=>{const profit=a.revenue-a.cogs-a.fees;return `<tr><td>${esc(k)}</td><td>${a.qty}</td><td>${money(a.revenue)}</td><td>${money(a.fees)}</td><td>${money(profit)}</td><td>${a.revenue?(profit/a.revenue*100).toFixed(1):"0.0"}%</td></tr>`}).join("")||'<tr><td colspan="6">Belum ada penjualan pada periode ini.</td></tr>';
+ const sku={};
+ r.sales.forEach(x=>{const id=x.product_id||x.products?.sku||"unknown";if(!sku[id])sku[id]={sku:x.products?.sku||"-",name:x.products?.name||"",qty:0,revenue:0,cogs:0,fees:0};const a=sku[id];const q=Math.max(0,Number(x.qty||0)-Number(r.returned[x.id]||0));a.qty+=q;a.revenue+=q*(Number(x.unit_price)||0);a.cogs+=q*(Number(x.products?.cost)||0);a.fees+=Number(x.fee||0)*(Number(x.qty||0)?q/Number(x.qty):0);});
+ $("productReport").innerHTML=Object.values(sku).sort((a,b)=>b.qty-a.qty).map(a=>`<tr><td>${esc(a.sku)}</td><td>${esc(a.name)}</td><td>${a.qty}</td><td>${money(a.revenue)}</td><td>${money(a.revenue-a.cogs-a.fees)}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada penjualan pada periode ini.</td></tr>';
+ msg("reportMsg",`Laporan ${$("rFrom").value||"awal"} s.d. ${$("rTo").value||"terakhir"} berhasil dihitung dari ${r.sales.length} transaksi penjualan.`);
+ return r;
+}
+function exportReportCSV(){
+ const r=reportRows();const rows=[["Ringkasan","Nilai"],["Omzet",r.revenue],["Estimasi HPP",r.cogs],["Biaya marketplace",r.fees],["Laba transaksi",r.gross],["Biaya operasional",r.exp],["Estimasi laba bersih",r.net],["Unit terjual",r.units],["Margin bersih (%)",r.margin.toFixed(2)],[],["Tanggal","Channel","SKU","Qty","Harga/unit","Biaya marketplace","Omzet","Estimasi HPP","Estimasi laba"]];
+ r.sales.forEach(x=>rows.push([x.sold_at,x.channel,x.products?.sku||"",x.qty,x.unit_price,x.fee,(Number(x.qty)||0)*(Number(x.unit_price)||0),(Number(x.qty)||0)*(Number(x.products?.cost)||0),(Number(x.qty)||0)*(Number(x.unit_price)||0)-(Number(x.qty)||0)*(Number(x.products?.cost)||0)-(Number(x.fee)||0)]));
+ const csv=rows.map(row=>row.map(v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Laporan_Khayra_"+today()+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+$("runReport").onclick=renderReport;$("exportReport").onclick=exportReportCSV;
+$("saveBarcode").onclick=saveBarcode;$("printBarcode").onclick=printBarcode;
+$("barcodeValue").addEventListener("input",()=>{$("barcodeValue").dataset.edited="1";renderBarcodePreview()});
+$("barcodeProduct").addEventListener("change",()=>{const p=products.find(x=>x.id===$("barcodeProduct").value);$("barcodeValue").dataset.edited="";$("barcodeValue").value=p?.barcode||p?.sku||"";renderBarcodePreview()});
+$("startCamera").onclick=startCamera;$("stopCamera").onclick=stopCamera;
+$("saleScanBtn").onclick=()=>{const v=$("saleBarcode").value.trim();if(v)resolveBarcode(v);else startCamera()};
+$("saleBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();resolveBarcode($("saleBarcode").value)}});
+
+
+// Khayra Inventory 10.0: marketplace import queue, finance ledger, warehouse master.
+function parseCSV(text){const rows=[];let row=[],v="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v=""}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=""}else v+=c}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
+function csvDownload(name,rows){const csv=rows.map(r=>r.map(v=>{let x=String(v??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function loadMarketplaceOrders(){if(!sb||!org)return;const {data,error}=await sb.from('marketplace_orders').select('*').eq('org_id',org).order('order_date',{ascending:false}).limit(500);if(error){if($('marketMsg'))msg('marketMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._marketOrders=data||[];$('marketOrdersTable').innerHTML=(data||[]).map(o=>`<tr><td>${esc(o.order_date)}</td><td>${esc(o.channel)}</td><td>${esc(o.order_number)}</td><td>${esc(o.sku)}</td><td>${o.qty}</td><td>${money(o.qty*o.unit_price)}</td><td>${esc(o.status)}</td><td><button class="secondary" onclick="reconcileOrder('${o.id}')">Tandai cocok</button></td></tr>`).join('')||'<tr><td colspan="8">Belum ada pesanan impor.</td></tr>'}
+let _shopeeImportDraft=null;
+function shopeeNum(v){if(typeof v==='number')return v;let s=String(v??'').trim().replace(/[Rp\s]/gi,'');if(!s)return 0;if(s.includes('.')&&s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^[-]?\d{1,3}(\.\d{3})+$/.test(s)||/^[-]?\d{1,3}(,\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');return Number(s)}
+function shopeeDate(v){if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);if(typeof v==='number'&&window.XLSX?.SSF){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}const s=String(v??'').trim();let m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10)}
+function sheetRows(wb){const out=[];for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true});if(rows.length)out.push({name,rows})}return out}
+function findHeader(rows,required){for(let i=0;i<Math.min(rows.length,35);i++){const h=rows[i].map(x=>String(x??'').trim().toLowerCase());if(required.every(k=>h.includes(k.toLowerCase())))return {index:i,headers:h}}return null}
+function cellObj(headers,row){const o={};headers.forEach((h,i)=>o[h]=row[i]??'');return o}
+function previewShopeeRows(rows,kind,fileName){let records=[],skipped=0,read=0,display=[];if(kind==='orders'){const keys=['no. pesanan','nomor referensi sku','jumlah'];let found=null;for(const sh of rows){found=findHeader(sh.rows,keys);if(found){found.sheet=sh;break}}if(!found)throw Error('Kolom laporan pesanan Shopee tidak ditemukan. Pastikan memilih file Order Completed/Daftar Pesanan.');const H=found.headers,idx=(...names)=>H.findIndex(x=>names.includes(x));const cOrder=idx('no. pesanan'),cDate=idx('waktu pesanan dibuat'),cSku=idx('nomor referensi sku'),cVar=idx('nama variasi'),cPrice=idx('harga setelah diskon'),cQty=idx('jumlah'),cReturn=idx('returned quantity');const data=found.sheet.rows.slice(found.index+1);read=data.length;for(const row of data){const o=cellObj(H,row),order=String(row[cOrder]??'').trim(),sku=String(row[cSku]??'').trim().toUpperCase(),date=shopeeDate(row[cDate]),qty=Math.max(0,shopeeNum(row[cQty])-shopeeNum(row[cReturn])),price=shopeeNum(row[cPrice]);if(!order||!sku||!date||qty<1||!Number.isFinite(price)){skipped++;continue}records.push({kind:'order',channel:'Shopee',order_number:order,order_date:date,sku,qty,unit_price:price,fee:0,status:'IMPORTED',source_file:fileName,created_by:me.id,variation:String(row[cVar]??'')})}display=records.slice(0,8).map(x=>[x.order_number,x.order_date,x.sku,x.variation,x.qty,x.unit_price]);}
+else if(kind==='balance'){const keys=['tanggal transaksi','tipe transaksi','jumlah','status'];let found=null;for(const sh of rows){found=findHeader(sh.rows,keys);if(found){found.sheet=sh;break}}if(!found)throw Error('Header laporan transaksi saldo tidak ditemukan. Pilih file Transaction Report Shopee.');const H=found.headers,idx=(...names)=>H.findIndex(x=>names.includes(x));const cDate=idx('tanggal transaksi'),cType=idx('tipe transaksi'),cDesc=idx('deskripsi'),cOrder=idx('no. pesanan'),cAmount=idx('jumlah'),cStatus=idx('status');const data=found.sheet.rows.slice(found.index+1);read=data.length;for(const row of data){const date=shopeeDate(row[cDate]),type=String(row[cType]??'').trim(),desc=String(row[cDesc]??'').trim(),order=String(row[cOrder]??'').trim(),raw=shopeeNum(row[cAmount]),status=String(row[cStatus]??'').trim();if(!date||!type||!raw||!status||/total|saldo akhir/i.test(type+' '+desc)){skipped++;continue}const direction=raw<0?'out':'in',amount=Math.abs(raw);let category='Penghasilan Marketplace';if(/penarikan|withdraw/i.test(type+' '+desc))category='Transfer saldo ke rekening (bukan biaya)';else if(/isi saldo|top.?up|iklan|ads/i.test(type+' '+desc))category='Isi saldo/iklan marketplace';records.push({kind:'finance',transaction_date:date,direction,category,note:`Shopee · ${type}${desc?' · '+desc:''}${order?' · Pesanan '+order:''} · ${fileName}`,amount,created_by:me.id})}display=records.slice(0,8).map(x=>[x.transaction_date,x.direction,x.category,x.note.slice(0,70),x.amount]);}
+else{const sh=rows[0];const h=sh.rows[0].map(x=>String(x??'').trim().toLowerCase());const required=['channel','order_number','order_date','sku','qty','unit_price','fee'];if(!required.every(k=>h.includes(k)))throw Error('CSV umum harus berisi kolom: '+required.join(', '));read=sh.rows.length-1;for(const row of sh.rows.slice(1)){const o=cellObj(h,row),qty=shopeeNum(o.qty),price=shopeeNum(o.unit_price);if(!o.order_number||!o.sku||qty<1||!shopeeDate(o.order_date)||price<0){skipped++;continue}records.push({kind:'order',channel:String(o.channel||'Marketplace'),order_number:String(o.order_number),order_date:shopeeDate(o.order_date),sku:String(o.sku).toUpperCase(),qty,unit_price:price,fee:shopeeNum(o.fee),status:'IMPORTED',source_file:fileName,created_by:me.id})}display=records.slice(0,8).map(x=>[x.order_number,x.order_date,x.sku,'',x.qty,x.unit_price]);}
+const seen=new Set();let duplicates=0;records=records.filter(x=>{const k=x.kind==='order'?`${x.channel}|${x.order_number}|${x.sku}`:`${x.transaction_date}|${x.direction}|${x.category}|${x.amount}|${x.note}`;if(seen.has(k)){duplicates++;return false}seen.add(k);return true});return {kind,records,read,skipped,duplicates,display};}
+async function previewShopeeImport(){const f=$('orderCsv').files[0];if(!f)return msg('marketMsg','Pilih file laporan terlebih dahulu.');try{let rows;if(/\.csv$/i.test(f.name)){rows=[{name:'CSV',rows:parseCSV(await f.text())}]}else{if(!window.XLSX)throw Error('Pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');rows=sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}))}const draft=previewShopeeRows(rows,$('shopeeReportType').value,f.name);_shopeeImportDraft=draft;$('spRead').textContent=draft.read;$('spValid').textContent=draft.records.length;$('spDup').textContent=draft.duplicates;$('spSkip').textContent=draft.skipped;$('spHead').innerHTML='<tr>'+['Nomor pesanan/tanggal','Tanggal','SKU/jenis','Variasi/keterangan','Qty/arah','Harga/nominal'].map(x=>`<th>${x}</th>`).join('')+'</tr>';$('spBody').innerHTML=draft.display.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="6">Tidak ada baris valid.</td></tr>';$('shopeePreview').classList.remove('hidden');$('commitShopee').disabled=!draft.records.length;msg('marketMsg','Pratinjau siap. Periksa data dan klik Simpan Data Impor jika sudah benar.')}catch(e){_shopeeImportDraft=null;$('shopeePreview').classList.add('hidden');msg('marketMsg','Gagal membaca file: '+e.message)}}
+async function commitShopeeImport(){const d=_shopeeImportDraft;if(!d||!d.records.length)return msg('marketMsg','Tidak ada data siap impor.');$('commitShopee').disabled=true;try{if(d.kind==='orders'){const {data:existing,error:qe}=await sb.from('marketplace_orders').select('order_number,sku').eq('org_id',org).eq('channel','Shopee').limit(5000);if(qe)throw qe;const set=new Set((existing||[]).map(x=>`${x.order_number}|${String(x.sku).toUpperCase()}`));const fresh=d.records.filter(x=>!set.has(`${x.order_number}|${x.sku}`));if(!fresh.length){msg('marketMsg','Semua pesanan sudah ada. Tidak ada data ganda yang ditambahkan.');return}const {error}=await sb.from('marketplace_orders').upsert(fresh.map(({variation,...x})=>({org_id:org,...x})),{onConflict:'org_id,channel,order_number,sku',ignoreDuplicates:true});if(error)throw error;msg('marketMsg',`${fresh.length} baris pesanan berhasil masuk antrean. Stok tidak berubah.`);await loadMarketplaceOrders()}else{const {data:existing,error:qe}=await sb.from('finance_transactions').select('transaction_date,direction,category,note,amount').eq('org_id',org).limit(5000);if(qe)throw qe;const set=new Set((existing||[]).map(x=>`${x.transaction_date}|${x.direction}|${x.category}|${Number(x.amount)}|${x.note}`));const fresh=d.records.filter(x=>!set.has(`${x.transaction_date}|${x.direction}|${x.category}|${x.amount}|${x.note}`));if(!fresh.length){msg('marketMsg','Semua transaksi sudah tercatat. Tidak ada data ganda yang ditambahkan.');return}const {error}=await sb.from('finance_transactions').insert(fresh.map(({kind,...x})=>({org_id:org,...x})));if(error)throw error;msg('marketMsg',`${fresh.length} transaksi saldo berhasil diimpor ke buku kas. Penarikan dicatat sebagai transfer, bukan biaya.`);await loadFinance()}_shopeeImportDraft=null;$('shopeePreview').classList.add('hidden')}catch(e){msg('marketMsg','Impor belum berhasil: '+(e.message||String(e)))}finally{$('commitShopee').disabled=false}}
+
+
+// Retur marketplace: pencatatan dan konfirmasi penerimaan fisik dipisah.
+// Tidak ada fungsi di sisi UI yang mengubah alokasi stok toko Shopee.
+function marketplaceReturnAdmin(){
+ return ["admin","super_admin"].includes(String(profile?.role||"").toLowerCase());
+}
+function marketplaceReturnStatus(s){
+ return s==="AWAITING_RECEIPT"?"MENUNGGU BARANG DITERIMA":
+        s==="RECEIVED_SALEABLE"?"DITERIMA · LAYAK JUAL":
+        s==="RECEIVED_DAMAGED"?"DITERIMA · RUSAK":s;
+}
+async function loadMarketplaceReturns(){
+ if(!sb||!org||!$("mktReturnsTable"))return;
+ const [ordersRes,returnsRes]=await Promise.all([
+  sb.from("marketplace_orders").select("id,channel,order_number,sku,qty,order_date,status").eq("org_id",org).order("order_date",{ascending:false}).limit(500),
+  sb.from("ki_marketplace_returns").select("id,marketplace_order_id,channel,order_number,sku,qty,reason,status,created_at,received_at").eq("org_id",org).order("created_at",{ascending:false}).limit(500)
+ ]);
+ if(ordersRes.error){
+  $("mktReturnOrder").innerHTML='<option value="">Pesanan belum dapat dimuat</option>';
+  msg("mktReturnMsg","Gagal memuat pesanan marketplace: "+ordersRes.error.message);
+  return;
+ }
+ window._marketOrders=ordersRes.data||[];
+ const used={};
+ (returnsRes.data||[]).forEach(r=>{const k=r.marketplace_order_id;used[k]=(used[k]||0)+Number(r.qty||0)});
+ const eligible=window._marketOrders.filter(o=>Number(o.qty||0)>Number(used[o.id]||0));
+ $("mktReturnOrder").innerHTML=eligible.map(o=>`<option value="${o.id}" data-remaining="${Number(o.qty)-Number(used[o.id]||0)}">${esc(o.channel)} · ${esc(o.order_number)} · ${esc(o.sku)} · sisa ${Number(o.qty)-Number(used[o.id]||0)}</option>`).join("")||'<option value="">Tidak ada pesanan dengan sisa qty retur</option>';
+ const list=returnsRes.data||[];
+ $("mktReturnsTable").innerHTML=list.map(r=>{
+  const pending=r.status==="AWAITING_RECEIPT";
+  const actions=pending&&marketplaceReturnAdmin()
+   ? `<button class="secondary" onclick="confirmMarketplaceReturn('${r.id}','saleable')">Terima · Layak Jual</button> <button class="danger" onclick="confirmMarketplaceReturn('${r.id}','damaged')">Terima · Rusak</button>`
+   : "-";
+  return `<tr><td>${esc(String(r.created_at||"").slice(0,10))}</td><td>${esc(r.channel)}</td><td>${esc(r.order_number)}</td><td>${esc(r.sku)}</td><td>${Number(r.qty)}</td><td>${esc(r.reason)}</td><td>${esc(marketplaceReturnStatus(r.status))}</td><td>${actions}</td></tr>`;
+ }).join("")||'<tr><td colspan="8">Belum ada retur marketplace.</td></tr>';
+ if(returnsRes.error)msg("mktReturnMsg","Gagal memuat daftar retur: "+returnsRes.error.message);
+}
+async function registerMarketplaceReturn(){
+ const orderId=$("mktReturnOrder").value;
+ const qty=Number($("mktReturnQty").value);
+ const reason=$("mktReturnReason").value.trim();
+ const select=$("mktReturnOrder");
+ const opt=select.options[select.selectedIndex];
+ const remaining=Number(opt?.dataset.remaining||0);
+ if(!orderId)return msg("mktReturnMsg","Pilih pesanan marketplace terlebih dahulu.");
+ if(!Number.isInteger(qty)||qty<1||qty>remaining)return msg("mktReturnMsg","Jumlah retur harus bilangan bulat dan tidak melebihi sisa qty pesanan ("+remaining+").");
+ if(!reason)return msg("mktReturnMsg","Alasan retur wajib diisi.");
+ const btn=$("mktRegisterReturn");btn.disabled=true;
+ try{
+  const {data,error}=await sb.rpc("ki_register_marketplace_return",{p_order_id:orderId,p_qty:qty,p_reason:reason});
+  if(error)throw error;
+  $("mktReturnReason").value="";$("mktReturnQty").value="1";
+  msg("mktReturnMsg","Retur tercatat dengan ID "+String(data)+". Stok belum berubah sampai barang diterima dan diperiksa admin.");
+  await loadMarketplaceReturns();
+ }catch(e){msg("mktReturnMsg","Gagal mencatat retur: "+(e?.message||String(e)));}
+ finally{btn.disabled=false;}
+}
+async function confirmMarketplaceReturn(id,condition){
+ if(!marketplaceReturnAdmin())return msg("mktReturnMsg","Hanya Admin yang boleh mengonfirmasi penerimaan retur.");
+ const label=condition==="saleable"?"LAYAK JUAL":"RUSAK";
+ if(!confirm("Konfirmasi barang sudah benar-benar diterima KHAYRA dan kondisinya "+label+"?"))return;
+ try{
+  const {error}=await sb.rpc("ki_confirm_marketplace_return_received",{p_return_id:id,p_condition:condition});
+  if(error)throw error;
+  msg("mktReturnMsg",condition==="saleable"?"Barang diterima dan ditambahkan ke GUDANG UTAMA KHAYRA. Alokasi Shopee tidak berubah.":"Barang rusak dicatat. Stok tersedia tidak bertambah.");
+  await Promise.all([loadMarketplaceReturns(),loadProducts(),loadWarehouses()]);
+ }catch(e){msg("mktReturnMsg","Konfirmasi gagal: "+(e?.message||String(e)));}
+}
+$("mktRegisterReturn")?.addEventListener("click",registerMarketplaceReturn);
+
+async function reconcileOrder(id){if(!confirm('Tandai pesanan ini hanya sebagai hasil pencocokan administratif? Tindakan ini TIDAK membuat transaksi penjualan dan TIDAK mengurangi alokasi stok.'))return;const {error}=await sb.from('marketplace_orders').update({status:'RECONCILED',reconciled_at:new Date().toISOString(),reconciled_by:me.id}).eq('id',id).eq('org_id',org);msg('marketMsg',error?error.message:'Pesanan ditandai cocok secara administratif saja. Transaksi penjualan dan stok belum diproses.');if(!error)await loadMarketplaceOrders()}
+async function loadFinance(){if(!sb||!org)return;const {data,error}=await sb.from('finance_transactions').select('*').eq('org_id',org).order('transaction_date',{ascending:false}).limit(1000);if(error){if($('financeMsg'))msg('financeMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._finance=data||[];const incoming=data.filter(x=>x.direction==='in').reduce((a,x)=>a+Number(x.amount),0),outgoing=data.filter(x=>x.direction==='out').reduce((a,x)=>a+Number(x.amount),0);$('fIn').textContent=money(incoming);$('fOut').textContent=money(outgoing);$('fNet').textContent=money(incoming-outgoing);$('fCount').textContent=data.length;$('financeTable').innerHTML=data.map(x=>`<tr><td>${esc(x.transaction_date)}</td><td>${x.direction==='in'?'Masuk':'Keluar'}</td><td>${esc(x.category)}</td><td>${esc(x.note)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas.</td></tr>'}
+async function saveFinance(){const amount=Number($('fAmount').value);if(!(amount>0))return msg('financeMsg','Nominal harus lebih dari nol.');const {error}=await sb.from('finance_transactions').insert({org_id:org,transaction_date:$('fDate').value,direction:$('fType').value,category:$('fCategory').value,note:$('fNote').value,amount,created_by:me.id});msg('financeMsg',error?error.message:'Transaksi kas tersimpan.');if(!error){$('fAmount').value='';$('fNote').value='';await loadFinance()}}
+async function loadWarehouses(){if(!sb||!org)return;const {data,error}=await sb.from('warehouses').select('*').eq('org_id',org).order('name');if(error){if($('warehouseMsg'))msg('warehouseMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._warehouses=data||[];$('warehouseTable').innerHTML=data.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.location||'-')}</td><td>${esc((w.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada gudang.</td></tr>';const opts=data.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');['wiWarehouse','wtFrom','wtTo'].forEach(id=>$(id).innerHTML=opts);const prods=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)}</option>`).join('');['wiProduct','wtProduct'].forEach(id=>$(id).innerHTML=prods);await loadWarehouseBalances()}
+async function loadWarehouseBalances(){const [ir,tr]=await Promise.all([sb.from('warehouse_inventory').select('*,warehouses(name),products(sku,name)').eq('org_id',org),sb.from('stock_transfers').select('*,from:warehouses!stock_transfers_from_warehouse_id_fkey(name),to:warehouses!stock_transfers_to_warehouse_id_fkey(name),products(sku)').eq('org_id',org).order('created_at',{ascending:false}).limit(100)]);if(ir.error){msg('warehouseTransferMsg',ir.error.message);return} $('warehouseInventoryTable').innerHTML=(ir.data||[]).map(x=>`<tr><td>${esc(x.warehouses?.name)}</td><td>${esc(x.products?.sku)}</td><td>${esc(x.products?.name)}</td><td>${x.qty}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada saldo gudang. Isi saldo awal per gudang.</td></tr>';if(!tr.error)$('warehouseTransfersTable').innerHTML=(tr.data||[]).map(x=>`<tr><td>${esc((x.created_at||'').slice(0,10))}</td><td>${esc(x.from?.name)}</td><td>${esc(x.to?.name)}</td><td>${esc(x.products?.sku)}</td><td>${x.qty}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transfer.</td></tr>'}
+async function saveWarehouseQty(){msg('warehouseTransferMsg','Edit saldo langsung dinonaktifkan sementara agar setiap koreksi stok memiliki jejak audit. Gunakan proses stok opname resmi setelah RPC opname dan ledger diverifikasi. Tidak ada perubahan database yang dilakukan.')}
+async function doWarehouseTransfer(){const {data,error}=await sb.rpc('transfer_warehouse_stock',{p_from:$('wtFrom').value,p_to:$('wtTo').value,p_product:$('wtProduct').value,p_qty:Number($('wtQty').value),p_note:$('wtNote').value});msg('warehouseTransferMsg',error?error.message:'Transfer berhasil dicatat.');if(!error)await loadWarehouseBalances()}
+async function saveWarehouse(){const name=$('wName').value.trim();if(!name)return msg('warehouseMsg','Nama gudang wajib diisi.');const {error}=await sb.from('warehouses').insert({org_id:org,name,location:$('wLocation').value,created_by:me.id});msg('warehouseMsg',error?error.message:'Gudang tersimpan.');if(!error){$('wName').value='';$('wLocation').value='';await loadWarehouses()}}
+$('saveWarehouseQty').onclick=saveWarehouseQty;$('doWarehouseTransfer').onclick=doWarehouseTransfer;
+$('downloadOrderTemplate').onclick=()=>csvDownload('Template_Import_Pesanan_Khayra.csv',[['channel','order_number','order_date','sku','qty','unit_price','fee'],['Shopee','SPX-001',today(),'VST-KREM-M',1,125000,10000]]);
+$('previewShopee').onclick=previewShopeeImport;$('commitShopee').onclick=commitShopeeImport;$('saveFinance').onclick=saveFinance;$('saveWarehouse').onclick=saveWarehouse;
+$('exportFinance').onclick=()=>csvDownload('Arus_Kas_Khayra.csv',[['Tanggal','Arah','Kategori','Keterangan','Nominal'],...(window._finance||[]).map(x=>[x.transaction_date,x.direction,x.category,x.note,x.amount])]);
+
+// Multi-Shop Shopee: pengelolaan toko dan alokasi manual melalui RPC Produksi.
+let msShops=[];
+async function loadMultiShop(){
+ if(!sb||!org)return;
+ const [sr,ar]=await Promise.all([
+  sb.from('ki_marketplace_shops').select('id,shop_code,shop_name,external_shop_id,status,last_sync_at').eq('org_id',org).order('created_at'),
+  sb.from('ki_shop_stock_accounts').select('shop_id,product_id,qty').eq('org_id',org)
+ ]);
+ if(sr.error){msg('msShopMsg','Tabel Multi-Shop belum dapat dibaca: '+sr.error.message);return}
+ msShops=sr.data||[];
+ $('msShopsTable').innerHTML=msShops.map(x=>`<tr><td>${esc(x.shop_code)}</td><td>${esc(x.shop_name)}</td><td>${esc(x.external_shop_id)}</td><td>${esc(x.status)}</td><td>${esc(x.last_sync_at||'-')}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada toko. Daftarkan toko pertama.</td></tr>';
+ $('msCount').textContent=`${msShops.length} dari 4 toko terdaftar`;
+ $('msShopSelect').innerHTML=msShops.map(x=>`<option value="${x.id}">${esc(x.shop_name)} · ${esc(x.shop_code)}</option>`).join('');
+ $('msProductSelect').innerHTML=products.map(x=>`<option value="${x.id}">${esc(x.sku)} · ${esc(x.name)} · ${esc(x.color||'')} ${esc(x.size||'')}</option>`).join('');
+ $('msOpeningProduct').innerHTML=products.map(x=>`<option value="${x.id}">${esc(x.sku)} · ${esc(x.name)} · ${esc(x.color||'')} ${esc(x.size||'')}</option>`).join('');
+ const pmap=new Map(products.map(x=>[x.id,x]));
+ $('msStockTable').innerHTML=(ar.data||[]).map(x=>{const sh=msShops.find(y=>y.id===x.shop_id),p=pmap.get(x.product_id);return `<tr><td>${esc(sh?.shop_name||'Toko')}</td><td>${esc(p?.sku||'-')}</td><td>${esc((p?.color||'')+' / '+(p?.size||''))}</td><td>${Number(x.qty||0)}</td></tr>`}).join('')||'<tr><td colspan="4">Belum ada alokasi stok.</td></tr>';
+}
+async function msSetOpening(){
+ if(!sb||!org)return msg('msOpeningMsg','Koneksi database belum siap. Muat ulang setelah login.');
+ if(profile?.role!=='admin')return msg('msOpeningMsg','Hanya Admin yang boleh mengatur stok awal.');
+ const product=$('msOpeningProduct').value,qty=Number($('msOpeningQty').value);
+ if(!product||!Number.isInteger(qty)||qty<0)return msg('msOpeningMsg','Pilih SKU dan isi jumlah fisik 0 atau lebih.');
+ const {error}=await sb.rpc('ki_set_opening_stock',{p_product_id:product,p_qty:qty});
+ msg('msOpeningMsg',error?'Stok gudang belum tersimpan: '+error.message:'Stok fisik gudang berhasil disimpan.');
+}
+async function msAllocate(){
+ if(!sb||!org)return msg('msAllocMsg','Koneksi database belum siap. Muat ulang setelah login.');
+ if(profile?.role!=='admin')return msg('msAllocMsg','Hanya Admin yang boleh mengalokasikan stok.');
+ const shop=$('msShopSelect').value,product=$('msProductSelect').value,qty=Number($('msQty').value);
+ if(!shop||!product||!Number.isInteger(qty)||qty<1)return msg('msAllocMsg','Pilih toko, SKU, dan jumlah minimal 1.');
+ const {error}=await sb.rpc('ki_allocate_shopee_shop_stock',{p_shop_id:shop,p_product_id:product,p_qty:qty});
+ msg('msAllocMsg',error?'Alokasi gagal: '+error.message:'Alokasi berhasil. Stok gudang berkurang dan saldo toko bertambah. Seller Centre tidak diubah.');
+ if(!error){await loadMultiShop();await loadWarehouses()}
+}
+
+async function msConnectShopee(){
+ if(profile?.role!=='admin')return msg('msShopMsg','Hanya Admin yang dapat menghubungkan toko.');
+ if(!sb||!me)return msg('msShopMsg','Sesi login belum siap. Keluar lalu masuk kembali.');
+ const shop_code=$('msCode').value.trim().toUpperCase();
+ const shop_name=$('msName').value.trim();
+ const shop_url=$('msShopUrl').value.trim();
+ if(!shop_code||!shop_name||!shop_url)return msg('msShopMsg','Isi kode toko, nama toko, dan link toko Shopee.');
+ if(!/^[A-Z0-9_-]{2,40}$/.test(shop_code))return msg('msShopMsg','Kode toko gunakan 2–40 karakter: huruf, angka, garis bawah, atau tanda minus.');
+ let parsedUrl;
+ try{parsedUrl=new URL(shop_url)}catch(_){return msg('msShopMsg','Link toko tidak valid. Contoh: https://shopee.co.id/nama_toko');}
+ if(parsedUrl.protocol!=='https:'||!(parsedUrl.hostname==='shopee.co.id'||parsedUrl.hostname.endsWith('.shopee.co.id')))
+  return msg('msShopMsg','Gunakan link toko resmi Shopee Indonesia yang diawali https://shopee.co.id/');
+ if(msShops.length>=4)return msg('msShopMsg','Batas maksimal empat toko sudah tercapai.');
+ if(msShops.some(x=>String(x.shop_code||'').toUpperCase()===shop_code))return msg('msShopMsg','Kode toko sudah digunakan.');
+ const btn=$('msConnectShopee');btn.disabled=true;btn.textContent='Menyiapkan otorisasi...';
+ // Buka popup saat klik pengguna agar browser tidak memblokirnya.
+ const oauthPopup=window.open('about:blank','khayra_shopee_oauth','popup=yes,width=560,height=760');
+ if(!oauthPopup){msg('msShopMsg','Popup diblokir browser. Izinkan pop-up untuk aplikasi KHAYRA lalu klik Hubungkan lagi.');btn.disabled=false;btn.textContent='Hubungkan ke Shopee';return}
+ msg('msShopMsg','Menghubungkan ke backend Produksi dan menyiapkan halaman persetujuan Shopee...');
+ try{
+  const {data,error}=await sb.functions.invoke('shopee-connect-start',{body:{shop_code,shop_name,shop_url:parsedUrl.toString()}});
+  if(error){
+   let detail=error.message||String(error);
+   try{const ctx=error.context;if(ctx&&typeof ctx.json==='function'){const body=await ctx.json();if(body?.error)detail=body.error}}catch(_){}
+   throw new Error(detail);
+  }
+  if(!data?.authorization_url)throw new Error(data?.error||'URL otorisasi Shopee tidak diterima dari backend.');
+  const authUrl=new URL(data.authorization_url);
+  if(authUrl.protocol!=='https:')throw new Error('Backend mengembalikan alamat otorisasi yang tidak aman.');
+  oauthPopup.location.href=authUrl.toString();
+  msg('msShopMsg','Halaman otorisasi dibuka. Selesaikan persetujuan di jendela Shopee; aplikasi ini akan memperbarui daftar toko otomatis.');
+ }catch(e){
+  try{oauthPopup.close()}catch(_){}
+  msg('msShopMsg','Koneksi belum dimulai: '+(e?.message||String(e))+' Periksa Edge Function shopee-connect-start di proyek Produksi.');
+  btn.disabled=false;btn.textContent='Hubungkan ke Shopee';
+ }
+}
+window.addEventListener('message',async(event)=>{
+ if(event.origin!=='https://erdmwmjqqmtbknlmrtsv.supabase.co')return;
+ const d=event.data;
+ if(!d||d.type!=='KHAYRA_SHOPEE_OAUTH_RESULT')return;
+ if(d.success){
+   msg('msShopMsg',`Toko ${d.shop?.shop_name||''} berhasil terhubung. Memuat ulang daftar toko...`);
+   await loadMultiShop();
+   btnResetConnect();
+ }else{
+   msg('msShopMsg','Koneksi Shopee gagal: '+(d.message||'Silakan coba lagi.'));
+   btnResetConnect();
+ }
+});
+function btnResetConnect(){const b=$('msConnectShopee');if(b){b.disabled=false;b.textContent='Hubungkan ke Shopee'}}
+$('msConnectShopee')?.addEventListener('click',msConnectShopee);
+
+$('msSetOpening')?.addEventListener('click',msSetOpening);
+$('msAllocate')?.addEventListener('click',msAllocate);
+
+let initPromise=null;
+$("login").onclick=async()=>{
+ const btn=$("login"); btn.disabled=true; btn.textContent="Menghubungkan...";
+ try{
+   if(initPromise) await initPromise;
+   if(!window.supabase){msg("authMsg","Library Supabase belum termuat. Periksa internet, lalu muat ulang halaman.");return}
+   if(!sb){msg("authMsg","Koneksi belum siap. Periksa Project URL dan Publishable Key pada CONFIG.");return}
+   const email=$("email").value.trim(), password=$("password").value;
+   if(!email||!password){msg("authMsg","Masukkan email dan password terlebih dahulu.");return}
+   msg("authMsg","Sedang memeriksa akun...");
+   const {data,error}=await sb.auth.signInWithPassword({email,password});
+   if(error){msg("authMsg","Login gagal: "+error.message);return}
+   if(data.user){msg("authMsg","Login berhasil. Memuat profil...");await enter(data.user)}
+ }catch(e){msg("authMsg","Terjadi kesalahan: "+(e?.message||String(e)))}
+ finally{btn.disabled=false;btn.textContent="Masuk"}
+};
+$("logout").onclick=()=>{if(sb)sb.auth.signOut()};
+$("saveProduct").onclick=async()=>{let sku=$("pSku").value.trim();if(!sku)return msg("productMsg","SKU wajib diisi.");let payload={org_id:org,sku,name:$("pName").value,color:$("pColor").value,size:$("pSize").value,barcode:$("pBarcode").value.trim()||(products.find(x=>x.sku===sku)?.barcode||null),cost:+$("pCost").value,price:+$("pPrice").value,min_stock:+$("pMin").value};let {error}=await sb.from("products").upsert(payload,{onConflict:"org_id,sku"});msg("productMsg",error?error.message:"Produk tersimpan.");if(!error)await refresh()};
+// Hapus SKU secara manual hanya jika belum dipakai dalam transaksi/riwayat stok.
+async function deleteProduct(productId){
+ const p=products.find(x=>x.id===productId);
+ if(!p)return msg("productMsg","Produk tidak ditemukan.");
+ if(profile?.role!=="admin")return msg("productMsg","Hanya Super Admin/Admin yang boleh menghapus SKU.");
+ if(!confirm(`Hapus SKU ${p.sku} — ${p.name}?\n\nProduk hanya bisa dihapus jika belum memiliki transaksi atau riwayat stok. Tindakan ini tidak bisa dibatalkan.`))return;
+ msg("productMsg",`Memeriksa riwayat SKU ${p.sku}...`);
+ const checks=[
+  ["sales","Penjualan"],
+  ["purchases","Pembelian"],
+  ["warehouse_inventory","Saldo gudang"],
+  ["stock_movements","Mutasi stok"],
+  ["stock_transfers","Transfer gudang"]
+ ];
+ for(const [table,label] of checks){
+  const {count,error}=await sb.from(table).select("id",{count:"exact",head:true}).eq("org_id",org).eq("product_id",productId);
+  if(error)return msg("productMsg",`Tidak bisa memastikan riwayat ${label} (${table}): ${error.message}. SKU tidak dihapus.`);
+  if((count||0)>0)return msg("productMsg",`SKU ${p.sku} tidak dihapus karena sudah memiliki ${label.toLowerCase()}. Pertahankan riwayatnya.`);
+ }
+ const {error}=await sb.from("products").delete().eq("id",productId).eq("org_id",org);
+ if(error)return msg("productMsg",`SKU tidak dapat dihapus: ${error.message}`);
+ msg("productMsg",`SKU ${p.sku} berhasil dihapus.`);
+ await refresh();
+}
+window.deleteProduct=deleteProduct;
+function updateOfflinePaymentFields(){
+ const offline=$("sChannel").value==="Offline";
+ $("offlinePaymentFields").classList.toggle("hidden",!offline);
+ const transfer=offline&&$("offlinePaymentMethod").value==="bank_transfer";
+ $("offlineBankFields").classList.toggle("hidden",!transfer);
+}
+$("sChannel").addEventListener("change",updateOfflinePaymentFields);
+$("offlinePaymentMethod").addEventListener("change",updateOfflinePaymentFields);
+updateOfflinePaymentFields();
+$("saveSale").onclick=async()=>{
+ const p=products.find(x=>x.id===$("sSku").value),qty=Number($("sQty").value),price=Number($("sPrice").value);
+ if(!p||!Number.isInteger(qty)||qty<1||qty>Number(p.stock)||!Number.isFinite(price)||price<0)return msg("saleMsg","SKU, qty, atau harga jual tidak valid. Periksa stok dan isian.");
+ const btn=$("saveSale");btn.disabled=true;
+ try{
+  if($("sChannel").value==="Offline"){
+   const payment=$("offlinePaymentMethod").value,bank=$("offlineBankName").value.trim();
+   if(payment==="bank_transfer"&&!bank)return msg("saleMsg","Nama bank tujuan wajib diisi untuk pembayaran transfer.");
+   const receipt="OFF-"+Date.now();
+   const {data,error}=await sb.rpc("ki_record_direct_sale",{
+    p_receipt_no:receipt,p_product_id:p.id,p_qty:qty,p_unit_price:price,
+    p_unit_cost:Number(p.cost||0),p_payment_method:payment,
+    p_bank_name:payment==="bank_transfer"?bank:null,
+    p_transfer_reference:$("offlineTransferReference").value.trim()||null,
+    p_note:$("offlineSaleNote").value.trim()||""
+   });
+   if(error)throw error;
+   msg("saleMsg","Penjualan Offline tersimpan. Nota: "+receipt+". Stok GUDANG UTAMA KHAYRA telah dikurangi satu kali.");
+   $("sQty").value="1";$("sFee").value="0";$("offlineBankName").value="";$("offlineTransferReference").value="";$("offlineSaleNote").value="";
+  }else{
+   msg("saleMsg","Pencatatan manual marketplace dinonaktifkan untuk mencegah stok gudang terpotong tanpa mengurangi alokasi toko yang benar. Impor pesanan melalui menu Marketplace dan rekonsiliasi setelah alur toko asal siap.");
+   return;
+  }
+  await refresh();
+ }catch(e){msg("saleMsg","Penjualan gagal disimpan: "+(e.message||String(e)));}
+ finally{btn.disabled=false}
+};
+$("saveBuy").onclick=async()=>{
+ const btn=$("saveBuy"),p=products.find(x=>x.id===$("bSku").value);
+ const qty=Number($("bQty").value),cost=Number($("bCost").value);
+ const supplier=$("bSupplier").value.trim(),purchasedAt=$("bDate").value;
+ if(!p||!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!supplier||!purchasedAt){
+  msg("buyMsg","Lengkapi tanggal, pemasok, SKU, jumlah bulat minimal 1, dan harga modal yang valid.");return;
+ }
+ if(btn.disabled)return;
+ btn.disabled=true;const originalText=btn.textContent;btn.textContent="Menyimpan...";
+ msg("buyMsg","Mengirim pembelian ke database...");
+ try{
+  const {data,error}=await sb.rpc("record_purchase",{
+   p_product_id:p.id,p_qty:qty,p_unit_cost:cost,p_supplier:supplier,p_purchased_at:purchasedAt
+  });
+  if(error)throw error;
+  msg("buyMsg","RPC berhasil. ID pembelian: "+String(data||"-")+". Memuat ulang riwayat...");
+  await refresh();
+  if(window._buys?.some(x=>x.id===data)){
+   msg("buyMsg","Pembelian terkonfirmasi di riwayat. ID: "+String(data));
+  }else{
+   msg("buyMsg","RPC mengembalikan ID "+String(data)+", tetapi riwayat belum menampilkan barisnya. Periksa pesan pada tabel Riwayat Pembelian; jangan masukkan transaksi yang sama lagi.");
+  }
+ }catch(e){
+  msg("buyMsg","RPC pembelian gagal: "+(e?.message||String(e))+". Jangan ulangi transaksi sebelum penyebabnya diketahui.");
+ }finally{btn.disabled=false;btn.textContent=originalText}
+};
+$("saveExpense").onclick=async()=>{let {error}=await sb.from("expenses").insert({org_id:org,spent_at:$("eDate").value,category:$("eCategory").value,note:$("eNote").value,amount:+$("eAmount").value,created_by:me.id});msg("expenseMsg",error?error.message:"Biaya tersimpan.");if(!error)await refresh()};
+initPromise=init().catch(e=>{msg("authMsg","Gagal menginisialisasi koneksi: "+(e?.message||String(e))) });
+</script></body></html>
