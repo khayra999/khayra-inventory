@@ -214,7 +214,22 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 <div><label>Harga modal</label><input id="pCost" type="number" min="0"></div><div><label>Harga jual</label><input id="pPrice" type="number" min="0"></div>
 <div><label>Stok</label><input id="pStock" type="number" value="0" disabled><small class="muted">Stok hanya diubah melalui Kontrol Stok / Multi-Shop agar saldo gudang dan alokasi toko tetap konsisten.</small></div><div><label>Batas stok minimum</label><input id="pMin" type="number" value="5"></div>
 </div><button id="saveProduct" style="margin-top:14px">Simpan Produk</button><p id="productMsg" class="muted"></p></div>
-<div class="panel"><h3>Daftar SKU</h3><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin-bottom:10px"><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
+<div class="panel" id="hppMassalPanel" style="margin-top:14px">
+ <h3>Pengisian HPP Massal</h3>
+ <p class="muted">Pilih satu model produk. HPP untuk ukuran tertentu diterapkan ke seluruh SKU warna dengan nama produk dan ukuran yang sama. Harga jual dan stok tidak disentuh.</p>
+ <label>Pilih model produk</label><select id="hppModel"><option value="">Pilih nama produk...</option></select>
+ <div class="formgrid" style="margin-top:8px">
+  <div><label>HPP ukuran M (Rp)</label><input id="hppM" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran L (Rp)</label><input id="hppL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XL (Rp)</label><input id="hppXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XXL (Rp)</label><input id="hppXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XXXL (Rp)</label><input id="hppXXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+ </div>
+ <div class="notice" id="hppPreview">Pilih model produk untuk melihat jumlah SKU per ukuran yang akan diperbarui.</div>
+ <button type="button" id="hppApply">Terapkan HPP untuk Ukuran yang Diisi</button>
+ <p id="hppMsg" class="muted"></p>
+</div>
+</div><div class="panel"><h3>Daftar SKU</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin:0;flex:1;min-width:220px"><select id="skuStatusFilter" style="max-width:260px;margin:0"><option value="active">Aktif di Shopee</option><option value="all">Semua SKU</option><option value="inactive">Nonaktif di Shopee</option><option value="unlinked">Belum terhubung</option></select></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Status Shopee</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
 <div class="panel" id="hppMassalPanel" style="margin-top:14px">
  <h3>Pengisian HPP Massal</h3>
  <p class="muted">Pilih satu model produk. HPP untuk ukuran tertentu diterapkan ke seluruh SKU warna dengan nama produk dan ukuran yang sama. Harga jual dan stok tidak disentuh.</p>
@@ -451,18 +466,41 @@ async function loadProducts(){
  let r=await sb.from("products").select("*").eq("org_id",org).order("sku");
  if(r.error)return msg("productMsg",r.error.message);
  products=r.data||[];
- // Stok gudang selalu dibaca dari warehouse_inventory.
- // Jika belum ada saldo gudang, semua stok ditampilkan 0.
- // Tidak boleh fallback ke products.stock karena angka itu bisa merupakan data lama.
  const ir=await sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org);
  if(ir.error){msg("productMsg","Gagal membaca saldo gudang: "+ir.error.message);return}
  const totals={};
  (ir.data||[]).forEach(x=>{totals[x.product_id]=(totals[x.product_id]||0)+Number(x.qty||0)});
  products.forEach(p=>{p.stock=Number(totals[p.id]||0)});
- $("productsTable").innerHTML=products.map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td style="color:${p.stock<=p.min_stock?'#b93838':'#16804a'}">${p.stock}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button type="button" class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada produk / SKU.</td></tr>';
+ const mr=await sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org);
+ if(mr.error){msg("productMsg","Gagal membaca status SKU Shopee: "+mr.error.message);return}
+ window._skuShopeeMap={};
+ (mr.data||[]).forEach(m=>{
+  const x=window._skuShopeeMap[m.product_id]||(window._skuShopeeMap[m.product_id]={active:0,inactive:0});
+  if(m.is_active)x.active++;else x.inactive++;
+ });
+ renderProductsTable();
  ["sSku","bSku","barcodeProduct"].forEach(id=>$(id).innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join(""));
  renderBarcodeList();
+ renderHppModelOptions();
 }
+function renderProductsTable(){
+ const term=String($("productSearch")?.value||"").toLowerCase();
+ const filter=$("skuStatusFilter")?.value||"active";
+ const rows=products.filter(p=>{
+  const m=window._skuShopeeMap?.[p.id];
+  const status=m?(m.active>0?"active":"inactive"):"unlinked";
+  const text=[p.sku,p.name,p.color,p.size].join(" ").toLowerCase();
+  return (!term||text.includes(term))&&(filter==="all"||status===filter);
+ });
+ $("productsTable").innerHTML=rows.map(p=>{
+  const m=window._skuShopeeMap?.[p.id];
+  const status=m?(m.active>0?"Aktif"+(m.inactive?" · "+m.inactive+" toko nonaktif":""):"Nonaktif di Shopee"):"Belum terhubung";
+  return `<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td>${esc(status)}</td><td style="color:${p.stock<=p.min_stock?'#b93838':'#16804a'}">${p.stock}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button type="button" class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`;
+ }).join("")||'<tr><td colspan="8">Tidak ada SKU untuk filter ini.</td></tr>';
+}
+$("productSearch")?.addEventListener("input",renderProductsTable);
+$("skuStatusFilter")?.addEventListener("change",renderProductsTable);
+$("hppModel")?.addEventListener("change",renderHppPreview);
 function renderHppModelOptions(){
  const el=$("hppModel");if(!el)return;
  const current=el.value;
