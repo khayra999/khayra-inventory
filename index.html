@@ -1004,8 +1004,11 @@ async function msConnectShopee(){
  try{parsedUrl=new URL(shop_url)}catch(_){return msg('msShopMsg','Link toko tidak valid. Contoh: https://shopee.co.id/nama_toko');}
  if(parsedUrl.protocol!=='https:'||!(parsedUrl.hostname==='shopee.co.id'||parsedUrl.hostname.endsWith('.shopee.co.id')))
   return msg('msShopMsg','Gunakan link toko resmi Shopee Indonesia yang diawali https://shopee.co.id/');
- if(msShops.length>=4)return msg('msShopMsg','Batas maksimal empat toko sudah tercapai.');
- if(msShops.some(x=>String(x.shop_code||'').toUpperCase()===shop_code))return msg('msShopMsg','Kode toko sudah digunakan.');
+ const existingSlot=msShops.find(x=>String(x.shop_code||'').toUpperCase()===shop_code);
+ if(!existingSlot&&msShops.length>=4)return msg('msShopMsg','Batas maksimal empat toko sudah tercapai.');
+ if(existingSlot&&!['pending','connected','reauthorization_required'].includes(String(existingSlot.status||'').toLowerCase()))return msg('msShopMsg','Status slot toko ini belum mengizinkan otorisasi Shopee.');
+ // Slot yang sudah terdaftar harus bisa diotorisasi ulang; jangan ditolak sebagai kode duplikat.
+ if(existingSlot) $('msName').value=existingSlot.shop_name;
  const btn=$('msConnectShopee');btn.disabled=true;btn.textContent='Menyiapkan otorisasi...';
  // Buka popup saat klik pengguna agar browser tidak memblokirnya.
  const oauthPopup=window.open('about:blank','khayra_shopee_oauth','popup=yes,width=560,height=760');
