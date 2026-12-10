@@ -383,11 +383,10 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 <div id="multishop" class="section">
  <div class="notice"><b>Multi-Shop Shopee · 4 Toko</b><br>Kelola identitas toko dan alokasi stok internal. Alokasi hanya dilakukan Admin. File ini mengubah saldo internal saja dan BELUM mengubah stok Seller Centre. Jangan anggap alokasi selesai di Shopee sebelum sinkronisasi API dan konfirmasi berhasil tersedia.</div>
  <div class="layout">
-  <div class="panel"><h3>Hubungkan Toko Shopee melalui Otorisasi Resmi</h3>
-   <label>Kode toko (unik)</label><input id="msCode" placeholder="KHAYRA_1">
-   <label>Nama toko</label><input id="msName" placeholder="KHAYRA OFFICIAL">
-   <label>Link toko Shopee</label><input id="msShopUrl" type="url" placeholder="https://shopee.co.id/nama-toko">
-   <button id="msConnectShopee" style="margin-top:12px">Hubungkan ke Shopee</button><p id="msShopMsg" class="muted">Setelah diklik, kamu akan diarahkan ke halaman persetujuan resmi Shopee. Shop ID dan token diterima otomatis melalui callback jika Open Platform sudah dikonfigurasi.</p>
+  <div class="panel"><h3>Hubungkan Toko Shopee yang Terdaftar</h3>
+   <label>Pilih toko yang akan dihubungkan</label><select id="msConnectShopSelect"><option value="">Memuat daftar toko...</option></select>
+   <p class="muted">Pilih slot toko yang statusnya Pending atau perlu otorisasi ulang. Identitas toko diambil langsung dari database agar tidak salah kode atau nama.</p>
+   <button id="msConnectShopee" style="margin-top:12px">Hubungkan Toko Terpilih</button><p id="msShopMsg" class="muted">Persetujuan dilakukan melalui halaman resmi Shopee. Token hanya disimpan setelah Shop ID dan nama toko terverifikasi.</p>
   </div>
   <div class="panel"><h3>Stok Awal Fisik Gudang</h3>
    <label>Pilih SKU / variasi</label><select id="msOpeningProduct"></select>
@@ -938,6 +937,8 @@ async function loadMultiShop(){
  ]);
  if(sr.error){msg('msShopMsg','Tabel Multi-Shop belum dapat dibaca: '+sr.error.message);return}
  msShops=sr.data||[];
+ const connectable=msShops.filter(x=>['pending','reauthorization_required','connected'].includes(String(x.status||'').toLowerCase()));
+ $('msConnectShopSelect').innerHTML=connectable.map(x=>`<option value="${x.id}">${esc(x.shop_name)} · ${esc(x.shop_code)} · ${esc(x.status)}</option>`).join('')||'<option value="">Tidak ada slot yang perlu dihubungkan</option>';
  $('msShopsTable').innerHTML=msShops.map(x=>`<tr><td>${esc(x.shop_code)}</td><td>${esc(x.shop_name)}</td><td>${esc(x.external_shop_id)}</td><td>${esc(x.status)}</td><td>${esc(x.last_sync_at||'-')}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada toko. Daftarkan toko pertama.</td></tr>';
  $('msCount').textContent=`${msShops.length} dari 4 toko terdaftar`;
  $('msShopSelect').innerHTML=msShops.map(x=>`<option value="${x.id}">${esc(x.shop_name)} · ${esc(x.shop_code)}</option>`).join('');
@@ -966,25 +967,21 @@ async function msAllocate(){
 
 async function msConnectShopee(){
  if(profile?.role!=='admin')return msg('msShopMsg','Hanya Admin yang dapat menghubungkan toko.');
- if(!sb||!me)return msg('msShopMsg','Sesi login belum siap. Keluar lalu masuk kembali.');
- const shop_code=$('msCode').value.trim().toUpperCase();
- const shop_name=$('msName').value.trim();
- const shop_url=$('msShopUrl').value.trim();
- if(!shop_code||!shop_name||!shop_url)return msg('msShopMsg','Isi kode toko, nama toko, dan link toko Shopee.');
- if(!/^[A-Z0-9_-]{2,40}$/.test(shop_code))return msg('msShopMsg','Kode toko gunakan 2–40 karakter: huruf, angka, garis bawah, atau tanda minus.');
- let parsedUrl;
- try{parsedUrl=new URL(shop_url)}catch(_){return msg('msShopMsg','Link toko tidak valid. Contoh: https://shopee.co.id/nama_toko');}
- if(parsedUrl.protocol!=='https:'||!(parsedUrl.hostname==='shopee.co.id'||parsedUrl.hostname.endsWith('.shopee.co.id')))
-  return msg('msShopMsg','Gunakan link toko resmi Shopee Indonesia yang diawali https://shopee.co.id/');
- if(msShops.length>=4)return msg('msShopMsg','Batas maksimal empat toko sudah tercapai.');
- if(msShops.some(x=>String(x.shop_code||'').toUpperCase()===shop_code))return msg('msShopMsg','Kode toko sudah digunakan.');
+ if(!sb||!me)return msg('msShopMsg','Sesi login belum siap.');
+ const selectedId=$('msConnectShopSelect').value;
+ const selectedShop=msShops.find(x=>x.id===selectedId);
+ if(!selectedShop)return msg('msShopMsg','Pilih salah satu slot toko yang terdaftar.');
+ const slotStatus=String(selectedShop.status||'').toLowerCase();
+ if(!['pending','reauthorization_required','connected'].includes(slotStatus))return msg('msShopMsg','Status toko tidak mengizinkan otorisasi.');
+ const shop_code=String(selectedShop.shop_code||'').trim().toUpperCase();
+ const shop_name=String(selectedShop.shop_name||'').trim();
+ if(!shop_code||!shop_name)return msg('msShopMsg','Identitas slot toko tidak lengkap di database.');
  const btn=$('msConnectShopee');btn.disabled=true;btn.textContent='Menyiapkan otorisasi...';
- // Buka popup saat klik pengguna agar browser tidak memblokirnya.
- const oauthPopup=window.open('about:blank','khayra_shopee_oauth','popup=yes,width=560,height=760');
- if(!oauthPopup){msg('msShopMsg','Popup diblokir browser. Izinkan pop-up untuk aplikasi KHAYRA lalu klik Hubungkan lagi.');btn.disabled=false;btn.textContent='Hubungkan ke Shopee';return}
- msg('msShopMsg','Menghubungkan ke backend Produksi dan menyiapkan halaman persetujuan Shopee...');
+ const oauthPopup=window.open('about:blank','_blank','popup=yes,width=560,height=760');
+ if(!oauthPopup){msg('msShopMsg','Popup diblokir browser. Izinkan pop-up untuk aplikasi KHAYRA lalu coba kembali.');btn.disabled=false;btn.textContent='Hubungkan Toko Terpilih';return}
+ msg('msShopMsg','Menyiapkan otorisasi untuk '+shop_name+' ('+shop_code+').');
  try{
-  const {data,error}=await sb.functions.invoke('shopee-connect-start',{body:{shop_code,shop_name,shop_url:parsedUrl.toString()}});
+  const {data,error}=await sb.functions.invoke('shopee-connect-start',{body:{shop_code,shop_name,shop_url:'https://shopee.co.id/'}});
   if(error){
    let detail=error.message||String(error);
    try{const ctx=error.context;if(ctx&&typeof ctx.json==='function'){const body=await ctx.json();if(body?.error)detail=body.error}}catch(_){}
@@ -992,13 +989,13 @@ async function msConnectShopee(){
   }
   if(!data?.authorization_url)throw new Error(data?.error||'URL otorisasi Shopee tidak diterima dari backend.');
   const authUrl=new URL(data.authorization_url);
-  if(authUrl.protocol!=='https:')throw new Error('Backend mengembalikan alamat otorisasi yang tidak aman.');
+  if(authUrl.protocol!=='https:'||authUrl.hostname!=='open.shopee.com')throw new Error('Backend mengembalikan alamat otorisasi yang tidak sesuai.');
   oauthPopup.location.href=authUrl.toString();
-  msg('msShopMsg','Halaman otorisasi dibuka. Selesaikan persetujuan di jendela Shopee; aplikasi ini akan memperbarui daftar toko otomatis.');
+  msg('msShopMsg','Otorisasi '+shop_name+' dibuka. Sistem akan memverifikasi identitas toko sebelum menyimpan token.');
  }catch(e){
   try{oauthPopup.close()}catch(_){}
-  msg('msShopMsg','Koneksi belum dimulai: '+(e?.message||String(e))+' Periksa Edge Function shopee-connect-start di proyek Produksi.');
-  btn.disabled=false;btn.textContent='Hubungkan ke Shopee';
+  msg('msShopMsg','Koneksi belum dimulai: '+(e?.message||String(e)));
+  btn.disabled=false;btn.textContent='Hubungkan Toko Terpilih';
  }
 }
 window.addEventListener('message',async(event)=>{
