@@ -999,7 +999,7 @@ async function msConnectShopee(){
  }
 }
 window.addEventListener('message',async(event)=>{
- if(event.origin!=='https://erdmwmjqqmtbknlmrtsv.supabase.co')return;
+ if(event.origin!=='https://khayra-inventory.vercel.app')return;
  const d=event.data;
  if(!d||d.type!=='KHAYRA_SHOPEE_OAUTH_RESULT')return;
  if(d.success){
