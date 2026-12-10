@@ -223,6 +223,7 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
   <div><label>HPP ukuran L (Rp)</label><input id="hppL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
   <div><label>HPP ukuran XL (Rp)</label><input id="hppXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
   <div><label>HPP ukuran XXL (Rp)</label><input id="hppXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran 3XL (Rp)</label><input id="hpp3XL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
   <div><label>HPP ukuran XXXL (Rp)</label><input id="hppXXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
  </div>
  <div class="notice" id="hppPreview">Pilih model produk untuk melihat jumlah SKU per ukuran yang akan diperbarui.</div>
@@ -512,7 +513,7 @@ function renderHppModelOptions(){
 function renderHppPreview(){
  const name=$("hppModel")?.value;
  if(!name){msg("hppPreview","Pilih model produk untuk melihat jumlah SKU per ukuran yang akan diperbarui.");return}
- const sizes=["M","L","XL","XXL","XXXL"];
+ const sizes=["M","L","XL","XXL","3XL","XXXL"];
  msg("hppPreview",sizes.map(size=>size+": "+products.filter(p=>p.name===name&&String(p.size).toUpperCase()===size).length+" SKU warna").join(" · "));
 }
 async function applyHppMassal(){
