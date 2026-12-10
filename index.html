@@ -564,8 +564,36 @@ async function loadSales(){
  } else {
   console.warn("Riwayat penjualan Offline belum dapat dibaca:",dr.error?.message||ir.error?.message);
  }
+ // Pesanan Shopee berasal dari tabel sinkronisasi omnichannel, bukan tabel sales legacy.
+ // Ambil sebagai data analitik saja: tidak membuat transaksi dan tidak menjalankan mutasi stok.
+ let marketplace=[];
+ const [mor,mir]=await Promise.all([
+  sb.from("ki_shop_orders").select("id,shop_id,order_sn,order_status,order_total,order_created_at").eq("org_id",org),
+  sb.from("ki_shop_order_items").select("shop_order_id,seller_sku,variation_name,qty,unit_price").eq("org_id",org)
+ ]);
+ if(!mor.error&&!mir.error){
+  const itemsByOrder=new Map();
+  (mir.data||[]).forEach(it=>{const k=it.shop_order_id;if(!itemsByOrder.has(k))itemsByOrder.set(k,[]);itemsByOrder.get(k).push(it)});
+  (mor.data||[]).forEach(order=>{
+   const status=String(order.order_status||"").toUpperCase();
+   if(["CANCELLED","CANCELED","IN_CANCELLED"].includes(status))return;
+   const items=itemsByOrder.get(order.id)||[];
+   if(!items.length)return;
+   const gross=items.reduce((n,it)=>n+Number(it.qty||0)*Number(it.unit_price||0),0);
+   const orderValue=Number(order.order_total||0);
+   const soldAt=order.order_created_at?new Date(order.order_created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}):"";
+   items.forEach(it=>{
+    const qty=Number(it.qty||0),itemGross=qty*Number(it.unit_price||0);
+    const amount=gross>0?orderValue*itemGross/gross:0;
+    marketplace.push({id:"shopee:"+order.id+":"+String(it.seller_sku||""),source:"shopee",sold_at:soldAt,channel:"Shopee",qty,unit_price:qty>0?amount/qty:0,total_amount:amount,sku:it.seller_sku||it.variation_name||"SKU",order_status:order.order_status});
+   });
+  });
+ }else{
+  console.warn("Data pesanan Shopee belum dapat dibaca untuk grafik:",mor.error?.message||mir.error?.message);
+ }
  const a=[...legacy,...direct].sort((x,y)=>String(y.sold_at||"").localeCompare(String(x.sold_at||"")));
  window._sales=a;
+ window._chartSales=[...a,...marketplace];
  let [cr,rr]=await Promise.all([sb.from("sale_cancellations").select("sale_id,direct_sale_id,created_at,reason").eq("org_id",org),sb.from("sales_returns").select("sale_id,direct_sale_id,qty,restock,created_at,reason").eq("org_id",org)]);
  window._cancellations=cr.data||[];window._returns=rr.data||[];
  if(cr.error||rr.error){
@@ -625,18 +653,18 @@ function khChart(id,type,data,options={}){
    ...options}});
 }
 function renderKhayraCharts(){
- const salesRows=window._sales||[], buys=window._buys||[];
- const byDate={}; salesRows.forEach(x=>{let d=String(x.sold_at||"").slice(0,10);if(d)byDate[d]=(byDate[d]||0)+Number(x.qty||0)*Number(x.unit_price||0)});
+ const salesRows=window._chartSales||window._sales||[], buys=window._buys||[];
+ const byDate={}; salesRows.forEach(x=>{let d=String(x.sold_at||"").slice(0,10);if(d)byDate[d]=(byDate[d]||0)+Number(x.total_amount??(Number(x.qty||0)*Number(x.unit_price||0)))});
  const dates=Object.keys(byDate).sort().slice(-14);
  khChart("khTrendChart","line",{labels:dates.length?dates:["Belum ada data"],datasets:[{label:"Penjualan",data:dates.map(d=>byDate[d]),borderColor:"#d6ad55",backgroundColor:"#d6ad5522",fill:true,tension:.35,pointRadius:3}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}}}});
  const low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)).reduce((a,p)=>a+Number(p.stock||0),0);
  const out=products.filter(p=>Number(p.stock)<=0).length;
  const safe=products.filter(p=>Number(p.stock)>Number(p.min_stock||0)).reduce((a,p)=>a+Number(p.stock||0),0);
  khChart("khStockChart","doughnut",{labels:["Stok aman","Stok menipis","SKU habis"],datasets:[{data:[safe,low,out],backgroundColor:["#4e8cff","#d6ad55","#f07178"],borderColor:"#111827",borderWidth:4,cutout:"68%"}]},{plugins:{legend:{position:"bottom"}}});
- const channels={};salesRows.forEach(x=>{let k=x.channel||"Lainnya";channels[k]=(channels[k]||0)+Number(x.qty||0)*Number(x.unit_price||0)});
+ const channels={};salesRows.forEach(x=>{let k=x.channel||"Lainnya";channels[k]=(channels[k]||0)+Number(x.total_amount??(Number(x.qty||0)*Number(x.unit_price||0)))});
  const ch=Object.entries(channels).sort((a,b)=>b[1]-a[1]).slice(0,6);
  khChart("khChannelChart","bar",{labels:ch.length?ch.map(x=>x[0]):["Belum ada data"],datasets:[{data:ch.map(x=>x[1]),backgroundColor:["#d6ad55","#4e8cff","#49c4dc","#7185a7","#39c58a","#9b83d6"],borderRadius:5}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}},y:{grid:{display:false}}}});
- const sold={};salesRows.forEach(x=>{let k=x.sku||"SKU";sold[k]=(sold[k]||0)+Number(x.qty||0)});
+ const sold={};salesRows.forEach(x=>{let k=x.sku||x.products?.sku||"SKU";sold[k]=(sold[k]||0)+Number(x.qty||0)});
  const top=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5);
  khChart("khProductChart","bar",{labels:top.length?top.map(x=>x[0]):["Belum ada data"],datasets:[{data:top.map(x=>x[1]),backgroundColor:"#4e8cff",borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}});
  const cost=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0);
