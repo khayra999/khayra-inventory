@@ -177,6 +177,18 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
  <div class="dash-kpi kpi-teal"><div class="kpi-icon">🛒</div><div><small>Penjualan tercatat</small><strong id="mSales">Rp0</strong><span>Akumulasi transaksi</span></div></div>
  <div class="dash-kpi kpi-purple"><div class="kpi-icon">◈</div><div><small>Biaya tercatat</small><strong id="mExpense">Rp0</strong><span>Biaya operasional</span></div></div>
 </div>
+<div class="dash-kpis dash-finance-kpis">
+ <div class="dash-kpi kpi-teal"><div class="kpi-icon">↗</div><div><small>Total omzet</small><strong id="mRevenue">Rp0</strong><span>Penjualan setelah retur</span></div></div>
+ <div class="dash-kpi kpi-blue"><div class="kpi-icon">▣</div><div><small>Total HPP</small><strong id="mCogs">Rp0</strong><span>Modal barang terjual</span></div></div>
+ <div class="dash-kpi kpi-purple"><div class="kpi-icon">−</div><div><small>Potongan Shopee</small><strong id="mFees">Rp0</strong><span>Biaya marketplace tercatat</span></div></div>
+ <div class="dash-kpi kpi-gold"><div class="kpi-icon">◈</div><div><small>Laba transaksi</small><strong id="mGross">Rp0</strong><span>Omzet dikurangi HPP & potongan</span></div></div>
+</div>
+<div class="dash-secondary-kpis dash-profit-kpis">
+ <div class="dash-mini"><span class="mini-dot dot-red"></span><div><small>Biaya operasional</small><strong id="mDashExpenses">Rp0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-green"></span><div><small>Laba bersih</small><strong id="mNetProfit">Rp0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-blue"></span><div><small>Margin bersih</small><strong id="mNetMargin">0%</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-amber"></span><div><small>Unit terjual bersih</small><strong id="mNetUnits">0</strong></div></div>
+</div>
 <div class="dash-secondary-kpis">
  <div class="dash-mini"><span class="mini-dot dot-amber"></span><div><small>Produk stok menipis</small><strong id="mLowStock">0</strong></div></div>
  <div class="dash-mini"><span class="mini-dot dot-red"></span><div><small>Produk stok habis</small><strong id="mOutStock">0</strong></div></div>
@@ -643,7 +655,21 @@ function renderKhayraCharts(){
  khChart("khValueChart","bar",{labels:["Modal","Potensi jual"],datasets:[{data:[cost,retail],backgroundColor:["#d6ad55","#4e8cff"],borderRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>"Rp"+Number(v).toLocaleString("id-ID")}}}});
 }
 
-function renderDashboard(){let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),sales=(window._sales||[]).reduce((a,x)=>a+x.qty*x.unit_price,0),exp=(window._expenses||[]).reduce((a,x)=>a+x.amount,0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);$("mSku").textContent=products.length;$("mStock").textContent=stock;$("mSales").textContent=money(sales);$("mExpense").textContent=money(exp);$("mLowStock").textContent=low.length;$("mOutStock").textContent=out.length;$("mStockValue").textContent=money(stockValue);$("mStockRetail").textContent=money(stockRetail);$("lowStockTable").innerHTML=[...out,...low].sort((a,b)=>Number(a.stock)-Number(b.stock)).map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${p.stock<=0?"HABIS":"MENIPIS"}</td></tr>`).join("")||`<tr><td colspan="7">Semua stok berada di atas batas minimum.</td></tr>`;renderStockControl();let rows=[...(window._sales||[]).map(x=>({date:x.sold_at,kind:"Penjualan",detail:x.channel,amount:x.qty*x.unit_price})),...(window._buys||[]).map(x=>({date:x.purchased_at,kind:"Pembelian",detail:x.supplier,amount:x.qty*x.unit_cost})),...(window._expenses||[]).map(x=>({date:x.spent_at,kind:"Biaya",detail:x.category,amount:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);$("activity").innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${esc(x.detail)}</td><td>${money(x.amount)}</td></tr>`).join("");renderKhayraCharts()}
+function renderDashboard(){
+ let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),exp=(window._expenses||[]).reduce((a,x)=>a+Number(x.amount||0),0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
+ const cancelled=new Set((window._cancellations||[]).map(x=>x.sale_id));
+ const returned=(window._returns||[]).reduce((m,x)=>(m[x.sale_id]=(m[x.sale_id]||0)+Number(x.qty||0),m),{});
+ const active=(window._sales||[]).filter(x=>!cancelled.has(x.id));
+ const qty=x=>Math.max(0,Number(x.qty||0)-Number(returned[x.id]||0));
+ const revenue=active.reduce((a,x)=>a+qty(x)*Number(x.unit_price||0),0);
+ const cogs=active.reduce((a,x)=>a+qty(x)*Number(x.products?.cost||0),0);
+ const fees=active.reduce((a,x)=>a+Number(x.fee||0)*(Number(x.qty||0)?qty(x)/Number(x.qty):0),0);
+ const gross=revenue-cogs-fees,net=gross-exp,units=active.reduce((a,x)=>a+qty(x),0),margin=revenue?net/revenue*100:0;
+ const sales=revenue;
+ $("mSku").textContent=products.length;$("mStock").textContent=stock;$("mSales").textContent=money(sales);$("mExpense").textContent=money(exp);
+ $("mRevenue").textContent=money(revenue);$("mCogs").textContent=money(cogs);$("mFees").textContent=money(fees);$("mGross").textContent=money(gross);
+ $("mDashExpenses").textContent=money(exp);$("mNetProfit").textContent=money(net);$("mNetMargin").textContent=margin.toFixed(1)+"%";$("mNetUnits").textContent=units;
+ $("mLowStock").textContent=low.length;$("mOutStock").textContent=out.length;$("mStockValue").textContent=money(stockValue);$("mStockRetail").textContent=money(stockRetail);$("lowStockTable").innerHTML=[...out,...low].sort((a,b)=>Number(a.stock)-Number(b.stock)).map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${p.stock<=0?"HABIS":"MENIPIS"}</td></tr>`).join("")||`<tr><td colspan="7">Semua stok berada di atas batas minimum.</td></tr>`;renderStockControl();let rows=[...(window._sales||[]).map(x=>({date:x.sold_at,kind:"Penjualan",detail:x.channel,amount:x.qty*x.unit_price})),...(window._buys||[]).map(x=>({date:x.purchased_at,kind:"Pembelian",detail:x.supplier,amount:x.qty*x.unit_cost})),...(window._expenses||[]).map(x=>({date:x.spent_at,kind:"Biaya",detail:x.category,amount:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);$("activity").innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${esc(x.detail)}</td><td>${money(x.amount)}</td></tr>`).join("");renderKhayraCharts()}
 
 
 
