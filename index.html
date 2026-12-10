@@ -215,6 +215,21 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 <div><label>Stok</label><input id="pStock" type="number" value="0" disabled><small class="muted">Stok hanya diubah melalui Kontrol Stok / Multi-Shop agar saldo gudang dan alokasi toko tetap konsisten.</small></div><div><label>Batas stok minimum</label><input id="pMin" type="number" value="5"></div>
 </div><button id="saveProduct" style="margin-top:14px">Simpan Produk</button><p id="productMsg" class="muted"></p></div>
 <div class="panel"><h3>Daftar SKU</h3><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin-bottom:10px"><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
+<div class="panel" id="hppMassalPanel" style="margin-top:14px">
+ <h3>Pengisian HPP Massal</h3>
+ <p class="muted">Pilih satu model produk. HPP untuk ukuran tertentu diterapkan ke seluruh SKU warna dengan nama produk dan ukuran yang sama. Harga jual dan stok tidak disentuh.</p>
+ <label>Pilih model produk</label><select id="hppModel"><option value="">Pilih nama produk...</option></select>
+ <div class="formgrid" style="margin-top:8px">
+  <div><label>HPP ukuran M (Rp)</label><input id="hppM" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran L (Rp)</label><input id="hppL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XL (Rp)</label><input id="hppXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XXL (Rp)</label><input id="hppXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+  <div><label>HPP ukuran XXXL (Rp)</label><input id="hppXXXL" type="number" min="0" placeholder="Kosongkan jika tidak diubah"></div>
+ </div>
+ <div class="notice" id="hppPreview">Pilih model produk untuk melihat jumlah SKU per ukuran yang akan diperbarui.</div>
+ <button type="button" id="hppApply">Terapkan HPP untuk Ukuran yang Diisi</button>
+ <p id="hppMsg" class="muted"></p>
+</div>
 </div>
 <div id="sales" class="section">
 <div class="layout"><div class="panel"><h3>Catat Penjualan</h3><label>Tanggal</label><input id="sDate" type="date"><label>Marketplace / channel</label><select id="sChannel"><option>Shopee</option><option>TikTok Shop</option><option>Tokopedia</option><option>Lazada</option><option>Offline</option><option>Lainnya</option></select><label>Scan / masukkan barcode atau SKU</label><div style="display:flex;gap:8px"><input id="saleBarcode" placeholder="Scan barcode / ketik SKU"><button type="button" class="secondary" id="saleScanBtn">Scan</button></div><label>SKU</label><select id="sSku"></select><label>Qty</label><input id="sQty" type="number" min="1" value="1"><label>Harga jual per unit</label><input id="sPrice" type="number" min="0"><label>Biaya admin/komisi</label><input id="sFee" type="number" min="0" value="0"><div id="offlinePaymentFields" class="full hidden"><label>Metode pembayaran</label><select id="offlinePaymentMethod"><option value="cash">Tunai</option><option value="bank_transfer">Transfer bank</option></select><div id="offlineBankFields" class="hidden"><label>Bank tujuan</label><input id="offlineBankName" placeholder="Contoh: BCA / BRI / Mandiri"><label>Nomor referensi transfer (opsional)</label><input id="offlineTransferReference" placeholder="Nomor referensi"><label>Catatan penjualan (opsional)</label><input id="offlineSaleNote" placeholder="Catatan"></div><div id="offlineReceiptInfo" class="muted">Penjualan Offline akan mengurangi stok GUDANG UTAMA KHAYRA.</div></div><button id="saveSale" style="margin-top:14px">Simpan Penjualan</button><p id="saleMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Penjualan</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>SKU</th><th>Qty</th><th>Omzet</th><th>Estimasi laba</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></div>
@@ -448,6 +463,47 @@ async function loadProducts(){
  ["sSku","bSku","barcodeProduct"].forEach(id=>$(id).innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join(""));
  renderBarcodeList();
 }
+function renderHppModelOptions(){
+ const el=$("hppModel");if(!el)return;
+ const current=el.value;
+ const names=[...new Set(products.filter(p=>p.is_active!==false).map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ el.innerHTML='<option value="">Pilih nama produk...</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
+ if(names.includes(current))el.value=current;
+ renderHppPreview();
+}
+function renderHppPreview(){
+ const name=$("hppModel")?.value;
+ if(!name){msg("hppPreview","Pilih model produk untuk melihat jumlah SKU per ukuran yang akan diperbarui.");return}
+ const sizes=["M","L","XL","XXL","XXXL"];
+ msg("hppPreview",sizes.map(size=>size+": "+products.filter(p=>p.name===name&&String(p.size).toUpperCase()===size).length+" SKU warna").join(" · "));
+}
+async function applyHppMassal(){
+ if(profile?.role!=="admin")return msg("hppMsg","Hanya Admin yang boleh mengubah HPP.");
+ const name=$("hppModel").value;if(!name)return msg("hppMsg","Pilih model produk terlebih dahulu.");
+ const sizes=["M","L","XL","XXL","XXXL"];
+ const changes=sizes.map(size=>({size,value:$("hpp"+size).value.trim()})).filter(x=>x.value!=="");
+ if(!changes.length)return msg("hppMsg","Isi minimal satu HPP ukuran.");
+ for(const x of changes){const n=Number(x.value);if(!Number.isFinite(n)||n<0)return msg("hppMsg","HPP "+x.size+" harus angka 0 atau lebih.");}
+ const plan=changes.map(x=>({...x,count:products.filter(p=>p.name===name&&String(p.size).toUpperCase()===x.size).length}));
+ if(plan.some(x=>x.count===0))return msg("hppMsg","Tidak ada SKU untuk ukuran: "+plan.filter(x=>!x.count).map(x=>x.size).join(", ")+". Tidak ada data diubah.");
+ const summary=plan.map(x=>x.size+" = "+money(x.value)+" ("+x.count+" SKU)").join("\n");
+ if(!confirm("HPP akan diubah hanya untuk model dan ukuran berikut, mencakup semua warna:\n"+name+"\n"+summary+"\n\nHarga jual, stok gudang, alokasi toko, dan pesanan tidak diubah. Lanjutkan?"))return;
+ const btn=$("hppApply");btn.disabled=true;
+ try{
+  for(const x of plan){
+   const {error}=await sb.from("products").update({cost:Number(x.value)}).eq("org_id",org).eq("name",name).eq("size",x.size);
+   if(error)throw new Error(x.size+": "+error.message);
+  }
+  msg("hppMsg","HPP berhasil diperbarui untuk "+plan.reduce((a,x)=>a+x.count,0)+" SKU. Harga jual dan seluruh data stok tetap.");
+  sizes.forEach(size=>{const input=$("hpp"+size);if(input)input.value=""});
+  await refresh();$("hppModel").value=name;renderHppPreview();
+ }catch(e){
+  msg("hppMsg","Pembaruan terhenti: "+(e.message||String(e))+". Periksa HPP per ukuran sebelum mengulang; beberapa ukuran sebelumnya mungkin sudah tersimpan.");
+  await refresh();
+ }finally{btn.disabled=false}
+}
+$("hppModel")?.addEventListener("change",renderHppPreview);
+$("hppApply")?.addEventListener("click",applyHppMassal);
 async function loadSales(){
  const r=await sb.from("sales").select("*,products(sku,name,cost,barcode)").eq("org_id",org).order("sold_at",{ascending:false});
  // Tabel sales lama boleh tidak dapat dibaca oleh role saat ini.
