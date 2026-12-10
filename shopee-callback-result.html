@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hasil Otorisasi Shopee · KHAYRA INVENTORY</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08111f;color:#edf3ff;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}.card{width:min(560px,100%);background:#101d30;border:1px solid #263b58;border-radius:18px;padding:28px;box-shadow:0 20px 60px #0006}h1{font-size:22px;margin:0 0 8px}.muted{color:#9fb0c8}.status{font-weight:700;margin:18px 0 8px}.detail{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1525;border-radius:10px;padding:14px}.ok{color:#6ee7b7}.bad{color:#fca5a5}.small{font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>KHAYRA INVENTORY</h1>
+<div class="muted">Hasil otorisasi Shopee</div>
+<div id="status" class="status">Memeriksa hasil otorisasi…</div>
+<div id="detail" class="detail">Mohon tunggu.</div>
+<div class="small muted" id="closeHint">Halaman ini akan memberi tahu aplikasi KHAYRA dan dapat ditutup setelah proses selesai.</div>
+</main>
+<script>
+(function(){
+ const q=new URLSearchParams(location.search);
+ const ok=q.get('ok')==='1';
+ const message=q.get('message')||'Proses otorisasi selesai.';
+ let details={};
+ try{details=JSON.parse(q.get('details')||'{}')}catch(_){}
+ const status=document.getElementById('status');
+ status.textContent=ok?'Berhasil terhubung':'Otorisasi belum berhasil';
+ status.className='status '+(ok?'ok':'bad');
+ const lines=[message];
+ if(details.shop&&details.shop.shop_name)lines.push('Toko: '+details.shop.shop_name);
+ if(details.shop&&details.shop.shop_code)lines.push('Kode: '+details.shop.shop_code);
+ if(details.callback_shop_id)lines.push('Shop ID: '+details.callback_shop_id);
+ if(details.expected_shop_name&&details.verified_shop_name)lines.push('Slot dipilih: '+details.expected_shop_name+'\nToko yang dikembalikan Shopee: '+details.verified_shop_name);
+ document.getElementById('detail').textContent=lines.join('\n\n');
+ const result={type:'KHAYRA_SHOPEE_OAUTH_RESULT',success:ok,message,shop:details.shop||null,callback_shop_id:details.callback_shop_id||null,expected_shop_name:details.expected_shop_name||null,verified_shop_name:details.verified_shop_name||null};
+ try{if(window.opener&&!window.opener.closed)window.opener.postMessage(result,'https://khayra-inventory.vercel.app')}catch(_){}
+ document.getElementById('closeHint').textContent=window.opener?'Hasil sudah dikirim ke aplikasi KHAYRA. Jendela ini akan tertutup otomatis.':'Anda dapat menutup jendela ini dan kembali ke aplikasi KHAYRA.';
+ if(window.opener)setTimeout(()=>window.close(),3500);
+})();
+</script>
+</body>
+</html>
