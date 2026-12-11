@@ -446,20 +446,19 @@ function msg(id,t){
   else console.warn("Elemen tidak ditemukan:",id,t)
 }function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function init(){
- if(!window.supabase){$("authMsg").textContent="Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";return}
- if(!CONFIG.SUPABASE_ANON_KEY){$("authMsg").textContent="Konfigurasi Supabase Produksi belum lengkap.";return}
+ if(sb)return sb;
+ if(!window.supabase)throw new Error("Library Supabase belum termuat. Periksa koneksi internet.");
+ if(!CONFIG.SUPABASE_ANON_KEY)throw new Error("Konfigurasi Supabase Produksi belum lengkap.");
  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
- const {data:{session}}=await sb.auth.getSession();if(session)await enter(session.user);
- sb.auth.onAuthStateChange((_e,s)=>{
-   if(s && s.user){enter(s.user)}
-   else{
-     me=null; profile=null; org=null;
-     $("app").classList.add("hidden");
-     $("userArea").classList.add("hidden");
-     $("auth").classList.remove("hidden");
-     msg("authMsg","Silakan masuk menggunakan akun Admin Khayra.");
+ sb.auth.onAuthStateChange((event,session)=>{
+   if(event==="SIGNED_OUT"||(!session&&event==="INITIAL_SESSION")){
+     me=null;profile=null;org=null;$("app").classList.add("hidden");$("userArea").classList.add("hidden");$("auth").classList.remove("hidden");
+     if(event==="SIGNED_OUT")msg("authMsg","Anda sudah keluar.");
+   }else if(event==="INITIAL_SESSION"&&session?.user){
+     enter(session.user).catch(e=>msg("authMsg","Gagal memuat profil: "+(e?.message||String(e))));
    }
  });
+ return sb;
 }
 async function enter(user){
  me=user;let {data:p,error}=await sb.from("profiles").select("*").eq("id",user.id).single();
@@ -1122,11 +1121,9 @@ async function handleKhayraLogin(){
  if(btn.disabled)return;
  btn.disabled=true; btn.textContent="Menghubungkan...";
  try{
-   if(initPromise) await initPromise;
    if(!window.supabase) throw new Error("Library Supabase belum termuat. Periksa internet lalu muat ulang halaman.");
    if(!sb){
-     initPromise=init();
-     await initPromise;
+     await init();
    }
    if(!sb) throw new Error("Koneksi Supabase belum siap. Muat ulang halaman.");
    const email=$("email").value.trim(), password=$("password").value;
