@@ -470,6 +470,7 @@ async function enter(user){
  await refresh();
  setupKhayraLiveRefresh();
 }
+window.khEnter=enter;
 async function refresh(){await Promise.all([loadProducts(),loadSales(),loadPurchases(),loadExpenses(),loadMarketplaceOrders(),loadFinance(),loadMarketplaceReturns()]);await loadShopeeDashboardMetrics();await loadWarehouses();await loadMultiShop();renderDashboard();if($("reports"))renderReport()}
 async function loadProducts(){
  let r=await sb.from("products").select("*").eq("org_id",org).order("sku");
@@ -1256,9 +1257,8 @@ window.khLogin=async function(ev){
   if(result.error)throw result.error;
   if(!result.data?.user)throw new Error("Autentikasi tidak mengembalikan akun.");
   say("Login berhasil. Memuat profil organisasi...");
-  if(typeof enter==="function")await enter(result.data.user);
-  else if(typeof window.enter==="function")await window.enter(result.data.user);
-  else throw new Error("Fungsi pemuatan profil belum tersedia. Muat ulang lalu coba lagi.");
+  if(typeof window.khEnter!=="function")throw new Error("Fungsi pemuatan profil belum tersedia. Muat ulang lalu coba lagi.");
+  await window.khEnter(result.data.user);
  }catch(e){say("Login gagal: "+(e?.message||String(e)));}
  finally{if(button){button.dataset.busy="0";button.disabled=false;button.textContent="Masuk";}}
  return false;
