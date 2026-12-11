@@ -969,7 +969,7 @@ async function loadFinance(){
  $('fIn').textContent=money(incoming);$('fOut').textContent=money(outgoing);$('fNet').textContent=money(incoming-outgoing);$('fCount').textContent=data.length;
  $('financeTable').innerHTML=data.map(x=>`<tr><td>${esc(x.displayDate)}</td><td>${x.direction==='in'?'Masuk':'Keluar'}</td><td>${esc(x.displayCategory)}${x.source==='shopee'?' <span class="chart-tag">OTOMATIS</span>':''}</td><td>${esc(x.displayNote)}${x.source==='shopee'&&x.balance!=null?' · Saldo '+money(x.balance):''}</td><td>${money(x.displayAmount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas.</td></tr>';
  const last=wallet.reduce((m,x)=>Math.max(m,Number(x.fetched_at?Date.parse(x.fetched_at):0)),0);
- if($('financeMsg'))msg('financeMsg','Arus kas Shopee otomatis: '+wallet.length+' transaksi dari '+(shopsRes.data||[]).length+' toko terdaftar. Pembaruan Wallet terjadwal setiap 15 menit; terakhir diperbarui '+(last?new Date(last).toLocaleString('id-ID'):'belum ada data')+'. Input manual hanya untuk transaksi di luar Shopee.');
+ if($('financeMsg'))msg('financeMsg','Arus kas Shopee otomatis: '+wallet.length+' transaksi dari '+(shopsRes.data||[]).length+' toko terdaftar. Pembaruan Wallet terjadwal setiap 1 jam; terakhir diperbarui '+(last?new Date(last).toLocaleString('id-ID'):'belum ada data')+'. Input manual hanya untuk transaksi di luar Shopee.');
 }
 function setupKhayraLiveRefresh(){
  if(window._kiRefreshTimer)clearInterval(window._kiRefreshTimer);
