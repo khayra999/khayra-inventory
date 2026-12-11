@@ -161,7 +161,7 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 <h1>Masuk ke Khayra</h1><p class="muted">Gunakan akun yang telah dibuat oleh admin.</p>
 <label>Email</label><input id="email" type="email" placeholder="nama@email.com">
 <label>Password</label><input id="password" type="password" placeholder="Password">
-<button id="login" style="width:100%;margin-top:16px">Masuk</button>
+<button id="login" style="width:100%;margin-top:16px" onclick="return window.khLogin(event)">Masuk</button>
 <p id="authMsg" class="muted"></p>
 </section>
 <section id="app" class="hidden"><div id="installBar" class="installbar"><span><b>Pasang Khayra di Android</b><br><small>Tambahkan ke layar utama.</small></span><button id="installApp">Pasang</button></div>
@@ -1241,40 +1241,28 @@ $("saveExpense").onclick=async()=>{let {error}=await sb.from("expenses").insert(
 initPromise=init().catch(e=>{msg("authMsg","Gagal menginisialisasi koneksi: "+(e?.message||String(e))) });
 </script>
 <script>
-(function(){
- const button=document.getElementById("login");
- if(!button)return;
- let busy=false;
- button.addEventListener("click",async function(ev){
-  ev.preventDefault();ev.stopImmediatePropagation();
-  if(busy)return;
-  const email=document.getElementById("email")?.value?.trim();
-  const password=document.getElementById("password")?.value;
-  const status=document.getElementById("authMsg");
-  const say=t=>{if(status)status.textContent=t};
-  if(!email||!password){say("Masukkan email dan password terlebih dahulu.");return}
-  if(!window.supabase){say("Library login belum termuat. Periksa internet lalu muat ulang.");return}
-  busy=true;button.disabled=true;button.textContent="Menghubungkan...";
-  try{
-   const client=window.supabase.createClient("https://erdmwmjqqmtbknlmrtsv.supabase.co","sb_publishable_t8wI5Lj2F72xWuXrP5G-3A_vEjmXFE9");
-   say("Menghubungkan ke server autentikasi...");
-   const {data,error}=await client.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   if(!data?.user)throw new Error("Server tidak mengembalikan sesi pengguna.");
-   say("Autentikasi berhasil. Memuat profil dan data toko...");
-   if(typeof window.enter==="function"){
-    await window.enter(data.user);
-   }else{
-    window.location.reload();
-   }
-  }catch(err){
-   say("Login gagal: "+(err?.message||String(err)));
-  }finally{
-   busy=false;button.disabled=false;button.textContent="Masuk";
-  }
- },true);
- document.getElementById("password")?.addEventListener("keydown",e=>{
-  if(e.key==="Enter"){e.preventDefault();button.click()}
- });
-})();
+window.khLogin=async function(ev){
+ if(ev){ev.preventDefault();ev.stopPropagation();}
+ const button=document.getElementById("login"),email=document.getElementById("email")?.value?.trim(),password=document.getElementById("password")?.value,status=document.getElementById("authMsg");
+ const say=t=>{if(status)status.textContent=t;};
+ if(button?.dataset.busy==="1")return false;
+ if(!email||!password){say("Masukkan email dan password.");return false;}
+ if(!window.supabase){say("Library autentikasi belum termuat. Muat ulang halaman.");return false;}
+ if(button){button.dataset.busy="1";button.disabled=true;button.textContent="Menghubungkan...";}
+ try{
+  const client=window.supabase.createClient("https://erdmwmjqqmtbknlmrtsv.supabase.co","sb_publishable_t8wI5Lj2F72xWuXrP5G-3A_vEjmXFE9");
+  say("Menghubungkan ke Supabase Production...");
+  const result=await client.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(!result.data?.user)throw new Error("Autentikasi tidak mengembalikan akun.");
+  say("Login berhasil. Memuat profil organisasi...");
+  if(typeof enter==="function")await enter(result.data.user);
+  else if(typeof window.enter==="function")await window.enter(result.data.user);
+  else throw new Error("Fungsi pemuatan profil belum tersedia. Muat ulang lalu coba lagi.");
+ }catch(e){say("Login gagal: "+(e?.message||String(e)));}
+ finally{if(button){button.dataset.busy="0";button.disabled=false;button.textContent="Masuk";}}
+ return false;
+};
+document.getElementById("password")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();window.khLogin(e);}});
+document.getElementById("authMsg").textContent="Silakan masuk menggunakan akun admin.";
 </script></body></html>
