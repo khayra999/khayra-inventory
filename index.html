@@ -689,7 +689,7 @@ async function loadShopeeDashboardMetrics(){
  window._shopeeDashboard={connected:true,revenue,cogs,fees:[...finalFees.values()].reduce((a,b)=>a+b,0),ads,missingHpp,missingFees,orders:completed.size,units,lastSync};
 }
 function renderDashboard(){
- let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),exp=(window._expenses||[]).reduce((a,x)=>a+Number(x.amount||0),0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
+ let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
  const sh=window._shopeeDashboard;
  const cancelled=new Set((window._cancellations||[]).map(x=>x.sale_id));
  const returned=(window._returns||[]).reduce((m,x)=>(m[x.sale_id]=(m[x.sale_id]||0)+Number(x.qty||0),m),{});
