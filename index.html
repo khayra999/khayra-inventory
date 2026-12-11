@@ -957,9 +957,9 @@ async function loadFinance(){
  if(walletRes.error){if($('financeMsg'))msg('financeMsg','Arus kas manual terbaca, tetapi data Wallet Shopee belum dapat dibaca: '+walletRes.error.message);return}
  const shopNames=new Map((shopsRes.data||[]).map(s=>[s.id,s.shop_name||s.shop_code]));
  const manual=(manualRes.data||[]).map(x=>({...x,source:'manual',direction:x.direction,displayDate:x.transaction_date,displayCategory:x.category,displayNote:x.note,displayAmount:Number(x.amount||0)}));
- const wallet=(walletRes.data||[]).map(x=>{
+ const wallet=(walletRes.data||[]).filter(x=>Number(x.amount||0)!==0).map(x=>{
   const amount=Number(x.amount||0),flow=String(x.money_flow||'').toUpperCase();
-  const direction=flow==='IN'?'in':flow==='OUT'?'out':amount<0?'out':'in';
+  const direction=flow.startsWith('MONEY_IN')?'in':flow.startsWith('MONEY_OUT')?'out':amount<0?'out':'in';
   const ts=Number(x.create_time||0);
   return {...x,source:'shopee',direction,displayDate:ts?new Date(ts*1000).toISOString().slice(0,10):String(x.fetched_at||'').slice(0,10),displayCategory:'Shopee · '+(x.transaction_type||x.reason||'Wallet'),displayNote:[shopNames.get(x.shop_id)||'Toko Shopee',x.order_sn?'Pesanan '+x.order_sn:'',x.description||x.reason||'',x.status?'Status '+x.status:''].filter(Boolean).join(' · '),displayAmount:Math.abs(amount),balance:x.current_balance};
  });
