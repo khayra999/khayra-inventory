@@ -1239,4 +1239,42 @@ $("saveBuy").onclick=async()=>{
 };
 $("saveExpense").onclick=async()=>{let {error}=await sb.from("expenses").insert({org_id:org,spent_at:$("eDate").value,category:$("eCategory").value,note:$("eNote").value,amount:+$("eAmount").value,created_by:me.id});msg("expenseMsg",error?error.message:"Biaya tersimpan.");if(!error)await refresh()};
 initPromise=init().catch(e=>{msg("authMsg","Gagal menginisialisasi koneksi: "+(e?.message||String(e))) });
+</script>
+<script>
+(function(){
+ const button=document.getElementById("login");
+ if(!button)return;
+ let busy=false;
+ button.addEventListener("click",async function(ev){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(busy)return;
+  const email=document.getElementById("email")?.value?.trim();
+  const password=document.getElementById("password")?.value;
+  const status=document.getElementById("authMsg");
+  const say=t=>{if(status)status.textContent=t};
+  if(!email||!password){say("Masukkan email dan password terlebih dahulu.");return}
+  if(!window.supabase){say("Library login belum termuat. Periksa internet lalu muat ulang.");return}
+  busy=true;button.disabled=true;button.textContent="Menghubungkan...";
+  try{
+   const client=window.supabase.createClient("https://erdmwmjqqmtbknlmrtsv.supabase.co","sb_publishable_t8wI5Lj2F72xWuXrP5G-3A_vEjmXFE9");
+   say("Menghubungkan ke server autentikasi...");
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(!data?.user)throw new Error("Server tidak mengembalikan sesi pengguna.");
+   say("Autentikasi berhasil. Memuat profil dan data toko...");
+   if(typeof window.enter==="function"){
+    await window.enter(data.user);
+   }else{
+    window.location.reload();
+   }
+  }catch(err){
+   say("Login gagal: "+(err?.message||String(err)));
+  }finally{
+   busy=false;button.disabled=false;button.textContent="Masuk";
+  }
+ },true);
+ document.getElementById("password")?.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();button.click()}
+ });
+})();
 </script></body></html>
