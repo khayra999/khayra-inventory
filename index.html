@@ -662,7 +662,7 @@ async function loadShopeeDashboardMetrics(){
  const [ordersRes,itemsRes,financeRes,adsRes]=await Promise.all([
   sb.from("ki_shop_orders").select("id,shop_id,order_status,synced_at").eq("org_id",org).in("shop_id",shopIds).limit(5000),
   sb.from("ki_shop_order_items").select("shop_order_id,shop_id,product_id,qty,unit_price").eq("org_id",org).in("shop_id",shopIds).limit(10000),
-  sb.from("ki_shop_order_financials").select("shop_order_id,shop_id,order_status,is_final,platform_fee_total,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("is_final",true).limit(5000),
+  sb.from("ki_shop_order_financials").select("shop_order_id,shop_id,order_status,is_final,order_selling_price,platform_fee_total,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("is_final",true).limit(5000),
   sb.from("ki_shop_ads_reports").select("shop_id,report_type,period_start,expense,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("report_type","CPC_DAILY").limit(5000)
  ]);
  const err=[ordersRes.error,itemsRes.error,financeRes.error,adsRes.error].find(Boolean);
@@ -671,10 +671,14 @@ async function loadShopeeDashboardMetrics(){
  const finalFees=new Map((financeRes.data||[]).filter(f=>String(f.order_status||"").toUpperCase()==="COMPLETED").map(f=>[f.shop_order_id,Number(f.platform_fee_total||0)]));
  const productMap=new Map((products||[]).map(p=>[p.id,p]));
  let revenue=0,cogs=0,missingHpp=0,units=0,ordersWithItems=new Set(),missingFees=0;
+ // Omzet dan biaya marketplace memakai nilai final Shopee per pesanan.
+ for(const f of financeRes.data||[]){
+  if(String(f.order_status||"").toUpperCase()!=="COMPLETED"||!completed.has(f.shop_order_id))continue;
+  revenue+=Number(f.order_selling_price||0);
+ }
  for(const item of itemsRes.data||[]){
   const order=completed.get(item.shop_order_id);if(!order)continue;
-  const qty=Math.max(0,Number(item.qty||0)),price=Number(item.unit_price||0);
-  revenue+=qty*price;units+=qty;ordersWithItems.add(order.id);
+  const qty=Math.max(0,Number(item.qty||0));units+=qty;ordersWithItems.add(order.id);
   const product=productMap.get(item.product_id),cost=Number(product?.cost||0);
   if(!(cost>0))missingHpp++;else cogs+=qty*cost;
  }
