@@ -469,6 +469,7 @@ async function enter(user){
  $("sDate").value=$("bDate").value=$("eDate").value=$("fDate").value=today(); $("rFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10); $("rTo").value=today();
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
  await refresh();
+ setupKhayraLiveRefresh();
 }
 async function refresh(){await Promise.all([loadProducts(),loadSales(),loadPurchases(),loadExpenses(),loadMarketplaceOrders(),loadFinance(),loadMarketplaceReturns()]);await loadWarehouses();await loadMultiShop();renderDashboard();if($("reports"))renderReport()}
 async function loadProducts(){
@@ -945,7 +946,41 @@ async function confirmMarketplaceReturn(id,condition){
 $("mktRegisterReturn")?.addEventListener("click",registerMarketplaceReturn);
 
 async function reconcileOrder(id){if(!confirm('Tandai pesanan ini hanya sebagai hasil pencocokan administratif? Tindakan ini TIDAK membuat transaksi penjualan dan TIDAK mengurangi alokasi stok.'))return;const {error}=await sb.from('marketplace_orders').update({status:'RECONCILED',reconciled_at:new Date().toISOString(),reconciled_by:me.id}).eq('id',id).eq('org_id',org);msg('marketMsg',error?error.message:'Pesanan ditandai cocok secara administratif saja. Transaksi penjualan dan stok belum diproses.');if(!error)await loadMarketplaceOrders()}
-async function loadFinance(){if(!sb||!org)return;const {data,error}=await sb.from('finance_transactions').select('*').eq('org_id',org).order('transaction_date',{ascending:false}).limit(1000);if(error){if($('financeMsg'))msg('financeMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._finance=data||[];const incoming=data.filter(x=>x.direction==='in').reduce((a,x)=>a+Number(x.amount),0),outgoing=data.filter(x=>x.direction==='out').reduce((a,x)=>a+Number(x.amount),0);$('fIn').textContent=money(incoming);$('fOut').textContent=money(outgoing);$('fNet').textContent=money(incoming-outgoing);$('fCount').textContent=data.length;$('financeTable').innerHTML=data.map(x=>`<tr><td>${esc(x.transaction_date)}</td><td>${x.direction==='in'?'Masuk':'Keluar'}</td><td>${esc(x.category)}</td><td>${esc(x.note)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas.</td></tr>'}
+async function loadFinance(){
+ if(!sb||!org)return;
+ const [manualRes,walletRes,shopsRes]=await Promise.all([
+  sb.from('finance_transactions').select('*').eq('org_id',org).order('transaction_date',{ascending:false}).limit(1000),
+  sb.from('ki_shop_wallet_transactions').select('id,shop_id,transaction_id,transaction_type,amount,current_balance,create_time,reason,order_sn,refund_sn,transaction_fee,description,money_flow,status,wallet_type,fetched_at').eq('org_id',org).order('create_time',{ascending:false}).limit(2000),
+  sb.from('ki_marketplace_shops').select('id,shop_name,shop_code').eq('org_id',org).eq('platform','shopee')
+ ]);
+ if(manualRes.error){if($('financeMsg'))msg('financeMsg','Gagal membaca arus kas manual: '+manualRes.error.message);return}
+ if(walletRes.error){if($('financeMsg'))msg('financeMsg','Arus kas manual terbaca, tetapi data Wallet Shopee belum dapat dibaca: '+walletRes.error.message);return}
+ const shopNames=new Map((shopsRes.data||[]).map(s=>[s.id,s.shop_name||s.shop_code]));
+ const manual=(manualRes.data||[]).map(x=>({...x,source:'manual',direction:x.direction,displayDate:x.transaction_date,displayCategory:x.category,displayNote:x.note,displayAmount:Number(x.amount||0)}));
+ const wallet=(walletRes.data||[]).map(x=>{
+  const amount=Number(x.amount||0),flow=String(x.money_flow||'').toUpperCase();
+  const direction=flow==='IN'?'in':flow==='OUT'?'out':amount<0?'out':'in';
+  const ts=Number(x.create_time||0);
+  return {...x,source:'shopee',direction,displayDate:ts?new Date(ts*1000).toISOString().slice(0,10):String(x.fetched_at||'').slice(0,10),displayCategory:'Shopee · '+(x.transaction_type||x.reason||'Wallet'),displayNote:[shopNames.get(x.shop_id)||'Toko Shopee',x.order_sn?'Pesanan '+x.order_sn:'',x.description||x.reason||'',x.status?'Status '+x.status:''].filter(Boolean).join(' · '),displayAmount:Math.abs(amount),balance:x.current_balance};
+ });
+ const data=[...manual,...wallet].sort((a,b)=>String(b.displayDate||'').localeCompare(String(a.displayDate||'')));
+ window._finance=data;
+ const incoming=data.filter(x=>x.direction==='in').reduce((a,x)=>a+Number(x.displayAmount||0),0),outgoing=data.filter(x=>x.direction==='out').reduce((a,x)=>a+Number(x.displayAmount||0),0);
+ $('fIn').textContent=money(incoming);$('fOut').textContent=money(outgoing);$('fNet').textContent=money(incoming-outgoing);$('fCount').textContent=data.length;
+ $('financeTable').innerHTML=data.map(x=>`<tr><td>${esc(x.displayDate)}</td><td>${x.direction==='in'?'Masuk':'Keluar'}</td><td>${esc(x.displayCategory)}${x.source==='shopee'?' <span class="chart-tag">OTOMATIS</span>':''}</td><td>${esc(x.displayNote)}${x.source==='shopee'&&x.balance!=null?' · Saldo '+money(x.balance):''}</td><td>${money(x.displayAmount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas.</td></tr>';
+ const last=wallet.reduce((m,x)=>Math.max(m,Number(x.fetched_at?Date.parse(x.fetched_at):0)),0);
+ if($('financeMsg'))msg('financeMsg','Arus kas Shopee otomatis: '+wallet.length+' transaksi dari '+(shopsRes.data||[]).length+' toko terdaftar. Pembaruan Wallet terjadwal setiap 15 menit; terakhir diperbarui '+(last?new Date(last).toLocaleString('id-ID'):'belum ada data')+'. Input manual hanya untuk transaksi di luar Shopee.');
+}
+function setupKhayraLiveRefresh(){
+ if(window._kiRefreshTimer)clearInterval(window._kiRefreshTimer);
+ if(window._kiRealtimeChannel)sb.removeChannel(window._kiRealtimeChannel);
+ window._kiRefreshTimer=setInterval(async()=>{try{await loadFinance();await loadMarketplaceOrders();renderDashboard();}catch(e){console.warn('Pembaruan otomatis KHAYRA tertunda',e)}},60000);
+ window._kiRealtimeChannel=sb.channel('khayra-live-finance-'+org)
+  .on('postgres_changes',{event:'*',schema:'public',table:'ki_shop_wallet_transactions',filter:'org_id=eq.'+org},async()=>{await loadFinance();renderDashboard()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'ki_shop_order_financials',filter:'org_id=eq.'+org},async()=>{await loadFinance();renderDashboard()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'ki_shop_orders',filter:'org_id=eq.'+org},async()=>{await loadMarketplaceOrders();renderDashboard()})
+  .subscribe();
+}
 async function saveFinance(){const amount=Number($('fAmount').value);if(!(amount>0))return msg('financeMsg','Nominal harus lebih dari nol.');const {error}=await sb.from('finance_transactions').insert({org_id:org,transaction_date:$('fDate').value,direction:$('fType').value,category:$('fCategory').value,note:$('fNote').value,amount,created_by:me.id});msg('financeMsg',error?error.message:'Transaksi kas tersimpan.');if(!error){$('fAmount').value='';$('fNote').value='';await loadFinance()}}
 async function loadWarehouses(){if(!sb||!org)return;const {data,error}=await sb.from('warehouses').select('*').eq('org_id',org).order('name');if(error){if($('warehouseMsg'))msg('warehouseMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._warehouses=data||[];$('warehouseTable').innerHTML=data.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.location||'-')}</td><td>${esc((w.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada gudang.</td></tr>';const opts=data.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');['wiWarehouse','wtFrom','wtTo'].forEach(id=>$(id).innerHTML=opts);const prods=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)}</option>`).join('');['wiProduct','wtProduct'].forEach(id=>$(id).innerHTML=prods);await loadWarehouseBalances()}
 async function loadWarehouseBalances(){const [ir,tr]=await Promise.all([sb.from('warehouse_inventory').select('*,warehouses(name),products(sku,name)').eq('org_id',org),sb.from('stock_transfers').select('*,from:warehouses!stock_transfers_from_warehouse_id_fkey(name),to:warehouses!stock_transfers_to_warehouse_id_fkey(name),products(sku)').eq('org_id',org).order('created_at',{ascending:false}).limit(100)]);if(ir.error){msg('warehouseTransferMsg',ir.error.message);return} $('warehouseInventoryTable').innerHTML=(ir.data||[]).map(x=>`<tr><td>${esc(x.warehouses?.name)}</td><td>${esc(x.products?.sku)}</td><td>${esc(x.products?.name)}</td><td>${x.qty}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada saldo gudang. Isi saldo awal per gudang.</td></tr>';if(!tr.error)$('warehouseTransfersTable').innerHTML=(tr.data||[]).map(x=>`<tr><td>${esc((x.created_at||'').slice(0,10))}</td><td>${esc(x.from?.name)}</td><td>${esc(x.to?.name)}</td><td>${esc(x.products?.sku)}</td><td>${x.qty}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transfer.</td></tr>'}
