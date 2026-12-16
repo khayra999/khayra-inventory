@@ -449,6 +449,22 @@ async function enter(user){
 }
 window.khEnter=enter;
 async function refresh(){await Promise.all([loadProducts(),loadSales(),loadPurchases(),loadExpenses(),loadMarketplaceOrders(),loadFinance(),loadMarketplaceReturns()]);await loadShopeeDashboardMetrics();await loadWarehouses();await loadMultiShop();renderDashboard();if($("reports"))renderReport()}
+function productOptionLabel(p){
+ const meta=window._productMappingMeta?.[p.id]||[];
+ const sellerSku=[...new Set(meta.map(x=>x.seller_sku).filter(Boolean))].join("/");
+ const variation=[...new Set(meta.map(x=>x.variation_name).filter(Boolean))].join(" / ");
+ const shopLabel=[...new Set(meta.map(x=>x.shop_code).filter(Boolean))].join("/");
+ const variant=variation||[p.color,p.size].filter(Boolean).join(" / ");
+ const labels=[p.name,variant,sellerSku?"SKU toko: "+sellerSku:"",shopLabel?"Toko: "+shopLabel:"","Stok: "+Number(p.stock||0)+" pcs"];
+ return labels.filter(Boolean).join("  ·  ");
+}
+function productSkuDisplay(p){
+ const meta=window._productMappingMeta?.[p.id]||[];
+ const seller=[...new Set(meta.map(x=>x.seller_sku).filter(Boolean))].join("/");
+ const variant=[p.color,p.size].filter(Boolean).join(" / ");
+ const readable=[seller,variant].filter(Boolean).join(" · ");
+ return readable?'<span title="'+esc(p.sku)+'">'+esc(readable)+'</span><small class="muted" style="display:block">ID internal: '+esc(p.sku)+'</small>':esc(p.sku);
+}
 async function fetchAllRows(makeQuery,pageSize=1000){
  const rows=[];
  for(let from=0;from<100000;from+=pageSize){
@@ -462,23 +478,28 @@ async function fetchAllRows(makeQuery,pageSize=1000){
 }
 async function loadProducts(){
  try{
-  const [productRows,inventoryRows,mappingRows]=await Promise.all([
+  const [productRows,inventoryRows,mappingRows,shopRows]=await Promise.all([
    fetchAllRows(()=>sb.from("products").select("*").eq("org_id",org).order("sku").order("id")),
    fetchAllRows(()=>sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org).order("id")),
-   fetchAllRows(()=>sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org).order("id"))
+   fetchAllRows(()=>sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id,seller_sku,variation_name").eq("org_id",org).order("id")),
+   fetchAllRows(()=>sb.from("ki_marketplace_shops").select("id,shop_code,shop_name").eq("org_id",org).eq("platform","shopee").order("id"))
   ]);
   products=productRows;
   const totals={};
   inventoryRows.forEach(x=>{totals[x.product_id]=(totals[x.product_id]||0)+Number(x.qty||0)});
   products.forEach(p=>{p.stock=Number(totals[p.id]||0)});
   window._skuShopeeMap={};
+  const shopById=Object.fromEntries((shopRows||[]).map(s=>[s.id,s]));
+  window._productMappingMeta={};
   mappingRows.forEach(m=>{
    const x=window._skuShopeeMap[m.product_id]||(window._skuShopeeMap[m.product_id]={active:0,inactive:0});
    if(m.is_active)x.active++;else x.inactive++;
+   const meta=window._productMappingMeta[m.product_id]||(window._productMappingMeta[m.product_id]=[]);
+   meta.push({seller_sku:String(m.seller_sku||"").trim(),variation_name:String(m.variation_name||"").trim(),shop_code:shopById[m.shop_id]?.shop_code||"",shop_name:shopById[m.shop_id]?.shop_name||"",is_active:m.is_active!==false});
   });
   renderProductsTable();
   const selectableProducts=products.filter(p=>p.is_active!==false);
-  ["sSku","bSku","barcodeProduct"].forEach(id=>{if($(id))$(id).innerHTML=selectableProducts.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join("")});
+  ["sSku","bSku","barcodeProduct"].forEach(id=>{if($(id))$(id).innerHTML=selectableProducts.map(p=>`<option value="${p.id}">${esc(productOptionLabel(p))}</option>`).join("")});
   renderBarcodeList();
   renderHppModelOptions();
   window._khProductLoadStats={products:productRows.length,warehouseRows:inventoryRows.length,mappingRows:mappingRows.length,loadedAt:new Date().toISOString()};
@@ -500,7 +521,7 @@ function renderProductsTable(){
  $("productsTable").innerHTML=rows.map(p=>{
   const m=window._skuShopeeMap?.[p.id];
   const status=p.is_active===false?"Diarsipkan · tidak aktif di Shopee":(m?(m.active>0?"Aktif"+(m.inactive?" · "+m.inactive+" toko nonaktif":""):"Nonaktif di Shopee"):"Belum terhubung");
-  return `<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td>${esc(status)}</td><td style="color:${p.stock<=p.min_stock?'#b93838':'#16804a'}">${p.stock}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button type="button" class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`;
+  return `<tr><td>${productSkuDisplay(p)}</td><td>${esc(p.name)}</td><td>${esc(p.color)} / ${esc(p.size)}</td><td>${esc(status)}</td><td style="color:${p.stock<=p.min_stock?'#b93838':'#16804a'}">${p.stock}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button type="button" class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`;
  }).join("")||'<tr><td colspan="8">Tidak ada SKU untuk filter ini.</td></tr>';
 }
 $("productSearch")?.addEventListener("input",renderProductsTable);
@@ -1074,7 +1095,7 @@ function setupKhayraLiveRefresh(){
   .subscribe();
 }
 async function saveFinance(){const amount=Number($('fAmount').value);if(!(amount>0))return msg('financeMsg','Nominal harus lebih dari nol.');const {error}=await sb.from('finance_transactions').insert({org_id:org,transaction_date:$('fDate').value,direction:$('fType').value,category:$('fCategory').value,note:$('fNote').value,amount,created_by:me.id});msg('financeMsg',error?error.message:'Transaksi kas tersimpan.');if(!error){$('fAmount').value='';$('fNote').value='';await loadFinance()}}
-async function loadWarehouses(){if(!sb||!org)return;const {data,error}=await sb.from('warehouses').select('*').eq('org_id',org).order('name');if(error){if($('warehouseMsg'))msg('warehouseMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._warehouses=data||[];$('warehouseTable').innerHTML=data.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.location||'-')}</td><td>${esc((w.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada gudang.</td></tr>';const opts=data.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');['wiWarehouse','wtFrom','wtTo'].forEach(id=>$(id).innerHTML=opts);const prods=products.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)}</option>`).join('');['wiProduct','wtProduct'].forEach(id=>$(id).innerHTML=prods);await loadWarehouseBalances()}
+async function loadWarehouses(){if(!sb||!org)return;const {data,error}=await sb.from('warehouses').select('*').eq('org_id',org).order('name');if(error){if($('warehouseMsg'))msg('warehouseMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._warehouses=data||[];$('warehouseTable').innerHTML=data.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.location||'-')}</td><td>${esc((w.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada gudang.</td></tr>';const opts=data.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');['wiWarehouse','wtFrom','wtTo'].forEach(id=>$(id).innerHTML=opts);const prods=products.filter(p=>p.is_active!==false).map(p=>`<option value="${p.id}">${esc(productOptionLabel(p))}</option>`).join('');['wiProduct','wtProduct'].forEach(id=>$(id).innerHTML=prods);await loadWarehouseBalances()}
 async function loadWarehouseBalances(){const [ir,tr]=await Promise.all([sb.from('warehouse_inventory').select('*,warehouses(name),products(sku,name)').eq('org_id',org),sb.from('stock_transfers').select('*,from:warehouses!stock_transfers_from_warehouse_id_fkey(name),to:warehouses!stock_transfers_to_warehouse_id_fkey(name),products(sku)').eq('org_id',org).order('created_at',{ascending:false}).limit(100)]);if(ir.error){msg('warehouseTransferMsg',ir.error.message);return} $('warehouseInventoryTable').innerHTML=(ir.data||[]).map(x=>`<tr><td>${esc(x.warehouses?.name)}</td><td>${esc(x.products?.sku)}</td><td>${esc(x.products?.name)}</td><td>${x.qty}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada saldo gudang. Isi saldo awal per gudang.</td></tr>';if(!tr.error)$('warehouseTransfersTable').innerHTML=(tr.data||[]).map(x=>`<tr><td>${esc((x.created_at||'').slice(0,10))}</td><td>${esc(x.from?.name)}</td><td>${esc(x.to?.name)}</td><td>${esc(x.products?.sku)}</td><td>${x.qty}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada transfer.</td></tr>'}
 async function saveWarehouseQty(){msg('warehouseTransferMsg','Edit saldo langsung dinonaktifkan sementara agar setiap koreksi stok memiliki jejak audit. Gunakan proses stok opname resmi setelah RPC opname dan ledger diverifikasi. Tidak ada perubahan database yang dilakukan.')}
 async function doWarehouseTransfer(){const {data,error}=await sb.rpc('transfer_warehouse_stock',{p_from:$('wtFrom').value,p_to:$('wtTo').value,p_product:$('wtProduct').value,p_qty:Number($('wtQty').value),p_note:$('wtNote').value});msg('warehouseTransferMsg',error?error.message:'Transfer berhasil dicatat.');if(!error)await loadWarehouseBalances()}
