@@ -232,7 +232,21 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
  <button type="button" id="hppApply">Terapkan HPP untuk Ukuran yang Diisi</button>
  <p id="hppMsg" class="muted"></p>
 </div>
-</div><div class="panel"><h3>Daftar SKU</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin:0;flex:1;min-width:220px"><select id="skuStatusFilter" style="max-width:260px;margin:0"><option value="active">Aktif di Shopee</option><option value="all">Semua SKU</option><option value="inactive">Nonaktif di Shopee</option><option value="unlinked">Belum terhubung</option></select></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Status Shopee</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
+<div class="panel" id="missingHppPanel" style="margin-top:14px">
+ <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <h3 style="margin:0">Daftar SKU Belum Memiliki HPP <span class="badge" id="missingHppCount">0 SKU</span></h3>
+  <small class="muted">Khusus SKU aktif dengan HPP kosong atau 0</small>
+ </div>
+ <p class="muted">Daftar ini menampilkan SKU yang tidak muncul pada filter Aktif di Shopee sekalipun belum terpetakan ke toko. Cari berdasarkan kode SKU, nama produk, warna, atau ukuran.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <input id="missingHppSearch" placeholder="Cari SKU / nama / warna / ukuran..." style="margin:0;flex:1;min-width:220px">
+  <select id="missingHppModel" style="margin:0;min-width:240px;max-width:360px"><option value="">Semua model produk</option></select>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>SKU internal</th><th>Nama produk</th><th>Warna / ukuran</th><th>Stok gudang</th><th>HPP saat ini</th><th>Isi HPP baru</th><th>Aksi</th></tr></thead><tbody id="missingHppTable"></tbody></table></div>
+ <p id="missingHppMsg" class="muted"></p>
+</div>
+<div class="panel">
+<h3>Daftar SKU</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin:0;flex:1;min-width:220px"><select id="skuStatusFilter" style="max-width:260px;margin:0"><option value="active">Aktif di Shopee</option><option value="all">Semua SKU</option><option value="inactive">Nonaktif di Shopee</option><option value="unlinked">Belum terhubung</option><option value="missing_hpp">Belum memiliki HPP</option></select></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Status Shopee</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
 <div id="sales" class="section">
 <div class="layout"><div class="panel"><h3>Catat Penjualan</h3><label>Tanggal</label><input id="sDate" type="date"><label>Marketplace / channel</label><select id="sChannel"><option>Shopee</option><option>TikTok Shop</option><option>Tokopedia</option><option>Lazada</option><option>Offline</option><option>Lainnya</option></select><label>Scan / masukkan barcode atau SKU</label><div style="display:flex;gap:8px"><input id="saleBarcode" placeholder="Scan barcode / ketik SKU"><button type="button" class="secondary" id="saleScanBtn">Scan</button></div><label>SKU</label><select id="sSku"></select><label>Qty</label><input id="sQty" type="number" min="1" value="1"><label>Harga jual per unit</label><input id="sPrice" type="number" min="0"><label>Biaya admin/komisi</label><input id="sFee" type="number" min="0" value="0"><div id="offlinePaymentFields" class="full hidden"><label>Metode pembayaran</label><select id="offlinePaymentMethod"><option value="cash">Tunai</option><option value="bank_transfer">Transfer bank</option></select><div id="offlineBankFields" class="hidden"><label>Bank tujuan</label><input id="offlineBankName" placeholder="Contoh: BCA / BRI / Mandiri"><label>Nomor referensi transfer (opsional)</label><input id="offlineTransferReference" placeholder="Nomor referensi"><label>Catatan penjualan (opsional)</label><input id="offlineSaleNote" placeholder="Catatan"></div><div id="offlineReceiptInfo" class="muted">Penjualan Offline akan mengurangi stok GUDANG UTAMA KHAYRA.</div></div><button id="saveSale" style="margin-top:14px">Simpan Penjualan</button><p id="saleMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Penjualan</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>SKU</th><th>Qty</th><th>Omzet</th><th>Estimasi laba</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></div>
 </div>
@@ -502,6 +516,7 @@ async function loadProducts(){
   ["sSku","bSku","barcodeProduct"].forEach(id=>{if($(id))$(id).innerHTML=selectableProducts.map(p=>`<option value="${p.id}">${esc(productOptionLabel(p))}</option>`).join("")});
   renderBarcodeList();
   renderHppModelOptions();
+  renderMissingHppList();
   window._khProductLoadStats={products:productRows.length,warehouseRows:inventoryRows.length,mappingRows:mappingRows.length,loadedAt:new Date().toISOString()};
  }catch(error){
   console.error("Gagal memuat seluruh produk/stok:",error);
@@ -509,6 +524,47 @@ async function loadProducts(){
   throw error;
  }
 }
+function renderMissingHppList(){
+ const tbody=$("missingHppTable");if(!tbody)return;
+ const missing=products.filter(p=>p.is_active!==false&&!(Number(p.cost)>0));
+ const count=$("missingHppCount");if(count)count.textContent=missing.length.toLocaleString("id-ID")+" SKU";
+ const model=$("missingHppModel"),current=model?.value||"";
+ if(model){
+  const names=[...new Set(missing.map(p=>String(p.name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+  model.innerHTML='<option value="">Semua model produk</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
+  if(names.includes(current))model.value=current;
+ }
+ const q=String($("missingHppSearch")?.value||"").trim().toLowerCase(),selected=model?.value||"";
+ const rows=missing.filter(p=>{
+  const searchable=[p.sku,p.name,p.color,p.size,productOptionLabel(p)].join(" ").toLowerCase();
+  return (!selected||String(p.name||"").trim()===selected)&&(!q||searchable.includes(q));
+ }).sort((a,b)=>String(a.name).localeCompare(String(b.name),"id")||String(a.color).localeCompare(String(b.color),"id")||String(a.size).localeCompare(String(b.size),"id")||String(a.sku).localeCompare(String(b.sku),"id"));
+ tbody.innerHTML=rows.map(p=>'<tr><td>'+productSkuDisplay(p)+'</td><td>'+esc(p.name)+'</td><td>'+esc([p.color,p.size].filter(Boolean).join(" / "))+'</td><td>'+Number(p.stock||0)+'</td><td>'+((Number(p.cost)>0)?money(p.cost):'<span style="color:#d6ad55">Belum diisi</span>')+'</td><td><input type="number" min="1" step="1" data-hpp-cost-for="'+esc(p.id)+'" placeholder="Nominal HPP" style="width:130px;margin:0"></td><td><button type="button" data-save-hpp="'+esc(p.id)+'">Simpan HPP</button></td></tr>').join("")||'<tr><td colspan="7">Tidak ada SKU yang cocok dengan pencarian. Coba pilih Semua model produk.</td></tr>';
+}
+async function saveMissingHpp(productId,button){
+ const product=products.find(p=>p.id===productId);
+ if(!product)return msg("missingHppMsg","SKU tidak ditemukan. Muat ulang data produk.");
+ const input=[...document.querySelectorAll("[data-hpp-cost-for]")].find(x=>x.dataset.hppCostFor===productId);
+ const cost=Number(input?.value);
+ if(!input||!input.value.trim()||!Number.isFinite(cost)||cost<=0)return msg("missingHppMsg","Masukkan HPP lebih dari 0 untuk "+product.sku+".");
+ if(button?.disabled)return;
+ if(button){button.disabled=true;button.textContent="Menyimpan...";}
+ try{
+  const {error}=await sb.from("products").update({cost}).eq("org_id",org).eq("id",productId);
+  if(error)throw error;
+  product.cost=cost;
+  msg("missingHppMsg","HPP tersimpan untuk "+product.name+" · "+[product.color,product.size].filter(Boolean).join(" / ")+".");
+  renderMissingHppList();renderProductsTable();renderDashboard();
+ }catch(e){
+  msg("missingHppMsg","Gagal menyimpan HPP: "+(e?.message||String(e)));
+ }finally{if(button){button.disabled=false;button.textContent="Simpan HPP";}}
+}
+$("missingHppSearch")?.addEventListener("input",renderMissingHppList);
+$("missingHppModel")?.addEventListener("change",renderMissingHppList);
+$("missingHppTable")?.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-save-hpp]");
+ if(button)saveMissingHpp(button.dataset.saveHpp,button);
+});
 function renderProductsTable(){
  const term=String($("productSearch")?.value||"").toLowerCase();
  const filter=$("skuStatusFilter")?.value||"active";
@@ -516,7 +572,8 @@ function renderProductsTable(){
   const m=window._skuShopeeMap?.[p.id];
   const status=p.is_active===false?"inactive":(m?(m.active>0?"active":"inactive"):"unlinked");
   const text=[p.sku,p.name,p.color,p.size].join(" ").toLowerCase();
-  return (!term||text.includes(term))&&(filter==="all"||status===filter);
+  const visibleByStatus=filter==="all"||status===filter||(filter==="missing_hpp"&&p.is_active!==false&&!(Number(p.cost)>0));
+  return (!term||text.includes(term))&&visibleByStatus;
  });
  $("productsTable").innerHTML=rows.map(p=>{
   const m=window._skuShopeeMap?.[p.id];
