@@ -247,6 +247,7 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 </div>
 <div class="panel">
 <h3>Daftar SKU</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="productSearch" placeholder="Cari SKU, nama, warna..." style="margin:0;flex:1;min-width:220px"><select id="skuStatusFilter" style="max-width:260px;margin:0"><option value="active">Aktif di Shopee</option><option value="all">Semua SKU</option><option value="inactive">Nonaktif di Shopee</option><option value="unlinked">Belum terhubung</option><option value="missing_hpp">Belum memiliki HPP</option></select></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produk</th><th>Varian</th><th>Status Shopee</th><th>Stok</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></div>
+</div>
 <div id="sales" class="section">
 <div class="layout"><div class="panel"><h3>Catat Penjualan</h3><label>Tanggal</label><input id="sDate" type="date"><label>Marketplace / channel</label><select id="sChannel"><option>Shopee</option><option>TikTok Shop</option><option>Tokopedia</option><option>Lazada</option><option>Offline</option><option>Lainnya</option></select><label>Scan / masukkan barcode atau SKU</label><div style="display:flex;gap:8px"><input id="saleBarcode" placeholder="Scan barcode / ketik SKU"><button type="button" class="secondary" id="saleScanBtn">Scan</button></div><label>SKU</label><select id="sSku"></select><label>Qty</label><input id="sQty" type="number" min="1" value="1"><label>Harga jual per unit</label><input id="sPrice" type="number" min="0"><label>Biaya admin/komisi</label><input id="sFee" type="number" min="0" value="0"><div id="offlinePaymentFields" class="full hidden"><label>Metode pembayaran</label><select id="offlinePaymentMethod"><option value="cash">Tunai</option><option value="bank_transfer">Transfer bank</option></select><div id="offlineBankFields" class="hidden"><label>Bank tujuan</label><input id="offlineBankName" placeholder="Contoh: BCA / BRI / Mandiri"><label>Nomor referensi transfer (opsional)</label><input id="offlineTransferReference" placeholder="Nomor referensi"><label>Catatan penjualan (opsional)</label><input id="offlineSaleNote" placeholder="Catatan"></div><div id="offlineReceiptInfo" class="muted">Penjualan Offline akan mengurangi stok GUDANG UTAMA KHAYRA.</div></div><button id="saveSale" style="margin-top:14px">Simpan Penjualan</button><p id="saleMsg" class="muted"></p></div><div class="panel"><h3>Riwayat Penjualan</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Channel</th><th>SKU</th><th>Qty</th><th>Omzet</th><th>Estimasi laba</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></div>
 </div>
@@ -1411,9 +1412,7 @@ document.getElementById("authMsg").textContent="Silakan masuk menggunakan akun a
 (function(){
  const app=document.getElementById("app");
  if(!app)return;
- const sectionNodes=Array.from(app.querySelectorAll(":scope > .section"));
- const nav=app.querySelector(":scope > nav");
- const navNodes=nav?Array.from(nav.querySelectorAll("button[data-tab]")):[];
+ const sectionNodes=Array.from(app.children).filter(node=>node.classList?.contains("section"));
  function activateSection(tab){
   if(app.classList.contains("hidden"))return false;
   const target=sectionNodes.find(node=>node.id===tab);
@@ -1425,38 +1424,31 @@ document.getElementById("authMsg").textContent="Silakan masuk menggunakan akun a
    node.style.setProperty("display",active?"block":"none","important");
    node.style.setProperty("visibility",active?"visible":"hidden","important");
   });
-  navNodes.forEach(button=>{
-   const active=button.dataset.tab===tab;
-   button.classList.toggle("active",active);
-   button.setAttribute("aria-current",active?"page":"false");
+  app.querySelectorAll("[data-tab]").forEach(button=>{
+   if(button.matches("button"))button.classList.toggle("active",button.dataset.tab===tab);
+   button.setAttribute("aria-current",button.dataset.tab===tab?"page":"false");
   });
   window.__KHAYRA_ACTIVE_SECTION__=tab;
   return true;
  }
- if(nav){
-  nav.addEventListener("click",event=>{
-   const button=event.target.closest("button[data-tab]");
-   if(!button||!nav.contains(button))return;
-   event.preventDefault();
-   event.stopImmediatePropagation();
-   activateSection(button.dataset.tab);
-  },true);
- }
+ app.addEventListener("click",event=>{
+  const button=event.target.closest("[data-tab]");
+  if(!button||!app.contains(button))return;
+  if(!sectionNodes.some(node=>node.id===button.dataset.tab))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  activateSection(button.dataset.tab);
+ },true);
  window.activateKhayraSection=activateSection;
  const observer=new MutationObserver(()=>{
   if(!app.classList.contains("hidden")){
-   const current=navNodes.find(button=>button.classList.contains("active"))?.dataset.tab;
-   const target=current||sectionNodes.find(node=>node.classList.contains("active"))?.id||"dashboard";
-   activateSection(target);
+   const current=app.querySelector("nav button.active[data-tab]")?.dataset.tab
+    ||sectionNodes.find(node=>node.classList.contains("active"))?.id
+    ||"dashboard";
+   activateSection(current);
   }
  });
  observer.observe(app,{attributes:true,attributeFilter:["class"]});
- if(!app.classList.contains("hidden")){
-  const current=navNodes.find(button=>button.classList.contains("active"))?.dataset.tab
-   ||sectionNodes.find(node=>node.classList.contains("active"))?.id
-   ||"dashboard";
-  activateSection(current);
- }
 })();
 </script>
 </body></html>
