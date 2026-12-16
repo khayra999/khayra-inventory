@@ -1401,4 +1401,62 @@ window.khLogin=async function(ev){
 };
 document.getElementById("password")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();window.khLogin(e);}});
 document.getElementById("authMsg").textContent="Silakan masuk menggunakan akun admin.";
-</script></body></html>
+</script>
+<style id="khayra-section-render-guard">
+#app:not(.hidden) > .section.active {display:block!important;visibility:visible!important;opacity:1!important;min-height:240px}
+#app:not(.hidden) > .section:not(.active) {display:none!important}
+#app:not(.hidden) > nav {position:relative;z-index:95}
+</style>
+<script id="khayra-section-render-guard-js">
+(function(){
+ const app=document.getElementById("app");
+ if(!app)return;
+ const sectionNodes=Array.from(app.querySelectorAll(":scope > .section"));
+ const nav=app.querySelector(":scope > nav");
+ const navNodes=nav?Array.from(nav.querySelectorAll("button[data-tab]")):[];
+ function activateSection(tab){
+  if(app.classList.contains("hidden"))return false;
+  const target=sectionNodes.find(node=>node.id===tab);
+  if(!target){console.error("[KHAYRA] Section menu tidak ditemukan:",tab);return false;}
+  sectionNodes.forEach(node=>{
+   const active=node===target;
+   node.classList.toggle("active",active);
+   node.hidden=!active;
+   node.style.setProperty("display",active?"block":"none","important");
+   node.style.setProperty("visibility",active?"visible":"hidden","important");
+  });
+  navNodes.forEach(button=>{
+   const active=button.dataset.tab===tab;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-current",active?"page":"false");
+  });
+  window.__KHAYRA_ACTIVE_SECTION__=tab;
+  return true;
+ }
+ if(nav){
+  nav.addEventListener("click",event=>{
+   const button=event.target.closest("button[data-tab]");
+   if(!button||!nav.contains(button))return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   activateSection(button.dataset.tab);
+  },true);
+ }
+ window.activateKhayraSection=activateSection;
+ const observer=new MutationObserver(()=>{
+  if(!app.classList.contains("hidden")){
+   const current=navNodes.find(button=>button.classList.contains("active"))?.dataset.tab;
+   const target=current||sectionNodes.find(node=>node.classList.contains("active"))?.id||"dashboard";
+   activateSection(target);
+  }
+ });
+ observer.observe(app,{attributes:true,attributeFilter:["class"]});
+ if(!app.classList.contains("hidden")){
+  const current=navNodes.find(button=>button.classList.contains("active"))?.dataset.tab
+   ||sectionNodes.find(node=>node.classList.contains("active"))?.id
+   ||"dashboard";
+  activateSection(current);
+ }
+})();
+</script>
+</body></html>
