@@ -449,27 +449,44 @@ async function enter(user){
 }
 window.khEnter=enter;
 async function refresh(){await Promise.all([loadProducts(),loadSales(),loadPurchases(),loadExpenses(),loadMarketplaceOrders(),loadFinance(),loadMarketplaceReturns()]);await loadShopeeDashboardMetrics();await loadWarehouses();await loadMultiShop();renderDashboard();if($("reports"))renderReport()}
+async function fetchAllRows(makeQuery,pageSize=1000){
+ const rows=[];
+ for(let from=0;from<100000;from+=pageSize){
+  const {data,error}=await makeQuery().range(from,from+pageSize-1);
+  if(error)throw error;
+  const batch=data||[];
+  rows.push(...batch);
+  if(batch.length<pageSize)return rows;
+ }
+ throw new Error("Pembacaan data melewati batas pengaman 100.000 baris.");
+}
 async function loadProducts(){
- let r=await sb.from("products").select("*").eq("org_id",org).order("sku");
- if(r.error)return msg("productMsg",r.error.message);
- products=r.data||[];
- const ir=await sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org);
- if(ir.error){msg("productMsg","Gagal membaca saldo gudang: "+ir.error.message);return}
- const totals={};
- (ir.data||[]).forEach(x=>{totals[x.product_id]=(totals[x.product_id]||0)+Number(x.qty||0)});
- products.forEach(p=>{p.stock=Number(totals[p.id]||0)});
- const mr=await sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org);
- if(mr.error){msg("productMsg","Gagal membaca status SKU Shopee: "+mr.error.message);return}
- window._skuShopeeMap={};
- (mr.data||[]).forEach(m=>{
-  const x=window._skuShopeeMap[m.product_id]||(window._skuShopeeMap[m.product_id]={active:0,inactive:0});
-  if(m.is_active)x.active++;else x.inactive++;
- });
- renderProductsTable();
- const selectableProducts=products.filter(p=>p.is_active!==false);
- ["sSku","bSku","barcodeProduct"].forEach(id=>$(id).innerHTML=selectableProducts.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join(""));
- renderBarcodeList();
- renderHppModelOptions();
+ try{
+  const [productRows,inventoryRows,mappingRows]=await Promise.all([
+   fetchAllRows(()=>sb.from("products").select("*").eq("org_id",org).order("sku")),
+   fetchAllRows(()=>sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org)),
+   fetchAllRows(()=>sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org))
+  ]);
+  products=productRows;
+  const totals={};
+  inventoryRows.forEach(x=>{totals[x.product_id]=(totals[x.product_id]||0)+Number(x.qty||0)});
+  products.forEach(p=>{p.stock=Number(totals[p.id]||0)});
+  window._skuShopeeMap={};
+  mappingRows.forEach(m=>{
+   const x=window._skuShopeeMap[m.product_id]||(window._skuShopeeMap[m.product_id]={active:0,inactive:0});
+   if(m.is_active)x.active++;else x.inactive++;
+  });
+  renderProductsTable();
+  const selectableProducts=products.filter(p=>p.is_active!==false);
+  ["sSku","bSku","barcodeProduct"].forEach(id=>{if($(id))$(id).innerHTML=selectableProducts.map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)} (${p.stock})</option>`).join("")});
+  renderBarcodeList();
+  renderHppModelOptions();
+  window._khProductLoadStats={products:productRows.length,warehouseRows:inventoryRows.length,mappingRows:mappingRows.length,loadedAt:new Date().toISOString()};
+ }catch(error){
+  console.error("Gagal memuat seluruh produk/stok:",error);
+  msg("productMsg","Gagal memuat data lengkap produk dan gudang: "+(error?.message||String(error))+". Angka dashboard tidak diperbarui sebagian.");
+  throw error;
+ }
 }
 function renderProductsTable(){
  const term=String($("productSearch")?.value||"").toLowerCase();
