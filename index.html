@@ -463,9 +463,9 @@ async function fetchAllRows(makeQuery,pageSize=1000){
 async function loadProducts(){
  try{
   const [productRows,inventoryRows,mappingRows]=await Promise.all([
-   fetchAllRows(()=>sb.from("products").select("*").eq("org_id",org).order("sku")),
-   fetchAllRows(()=>sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org)),
-   fetchAllRows(()=>sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org))
+   fetchAllRows(()=>sb.from("products").select("*").eq("org_id",org).order("sku").order("id")),
+   fetchAllRows(()=>sb.from("warehouse_inventory").select("product_id,qty").eq("org_id",org).order("id")),
+   fetchAllRows(()=>sb.from("ki_shop_product_mappings").select("product_id,is_active,shop_id").eq("org_id",org).order("id"))
   ]);
   products=productRows;
   const totals={};
