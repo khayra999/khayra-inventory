@@ -174,24 +174,26 @@ body:has(#app:not(.hidden)) #app>nav:after{content:none!important;display:none!i
 <div class="dash-kpis">
  <div class="dash-kpi kpi-gold"><div class="kpi-icon">▣</div><div><small>Jenis SKU</small><strong id="mSku">0</strong><span>Produk terdaftar</span></div></div>
  <div class="dash-kpi kpi-blue"><div class="kpi-icon">▤</div><div><small>Total unit stok</small><strong id="mStock">0</strong><span>Stok tercatat</span></div></div>
- <div class="dash-kpi kpi-teal"><div class="kpi-icon">🛒</div><div><small>Penjualan tercatat</small><strong id="mSales">Rp0</strong><span>Akumulasi transaksi</span></div></div>
- <div class="dash-kpi kpi-purple"><div class="kpi-icon">◈</div><div><small>Biaya tercatat</small><strong id="mExpense">Rp0</strong><span>Biaya operasional</span></div></div>
+ <div class="dash-kpi kpi-teal"><div class="kpi-icon">🛒</div><div><small>Penjualan hari dipilih</small><strong id="mSales">Rp0</strong><span>Shopee + Offline</span></div></div>
+ <div class="dash-kpi kpi-purple"><div class="kpi-icon">◈</div><div><small>Biaya hari dipilih</small><strong id="mExpense">Rp0</strong><span>Iklan + biaya operasional manual</span></div></div>
 </div>
-<div class="dash-section-heading dash-profit-heading"><div><h3>Keuntungan & Margin Penjualan</h3><p>Ringkasan periode laporan yang dipilih, otomatis diperbarui setelah transaksi dimuat</p></div><button type="button" class="dash-outline" data-tab="reports">Detail laporan</button></div>
+<div class="dash-section-heading dash-profit-heading"><div><h3>Kinerja Penjualan Harian</h3><p>Omzet, HPP, potongan marketplace, biaya iklan, dan margin berdasarkan tanggal pesanan dibuat (WIB).</p></div><div><label for="dashReportDate">Tanggal laporan</label><input id="dashReportDate" type="date" style="max-width:170px;margin:0"></div><button type="button" class="dash-outline" data-tab="reports">Detail laporan</button></div>
 <div class="dash-kpis dash-finance-kpis">
- <div class="dash-kpi kpi-teal"><div class="kpi-icon">↗</div><div><small>Omzet penjualan</small><strong id="mRevenue">Rp0</strong><span>Setelah retur & pembatalan</span></div></div>
- <div class="dash-kpi kpi-gold"><div class="kpi-icon">−</div><div><small>Potongan marketplace</small><strong id="mFees">Rp0</strong><span>Biaya yang tercatat</span></div></div>
- <div class="dash-kpi kpi-purple"><div class="kpi-icon">▦</div><div><small>Total HPP</small><strong id="mCogs">Rp0</strong><span>Harga pokok barang terjual</span></div></div>
- <div class="dash-kpi kpi-blue"><div class="kpi-icon">◆</div><div><small>Estimasi laba bersih</small><strong id="mNetProfit">Rp0</strong><span>Setelah biaya operasional</span></div></div>
+ <div class="dash-kpi kpi-teal"><div class="kpi-icon">↗</div><div><small>Omzet pesanan hari dipilih</small><strong id="mRevenue">Rp0</strong><span>Berdasarkan tanggal pesanan</span></div></div>
+ <div class="dash-kpi kpi-gold"><div class="kpi-icon">−</div><div><small>Potongan marketplace</small><strong id="mFees">Rp0</strong><span>Final atau sementara dari Shopee</span></div></div>
+ <div class="dash-kpi kpi-purple"><div class="kpi-icon">▦</div><div><small>HPP barang terjual</small><strong id="mCogs">Rp0</strong><span>Qty × HPP per SKU</span></div></div>
+ <div class="dash-kpi kpi-blue"><div class="kpi-icon">◆</div><div><small>Estimasi laba harian</small><strong id="mNetProfit">Rp0</strong><span>Biaya final/masih menunggu</span></div></div>
  <div class="dash-kpi kpi-gold"><div class="kpi-icon">%</div><div><small>Margin bersih</small><strong id="mNetMargin">0%</strong><span>Dari omzet penjualan</span></div></div>
 </div>
 <div id="dashHppWarning" class="dash-hpp-warning hidden"></div>
 <div class="dash-secondary-kpis">
- <div class="dash-mini"><span class="mini-dot dot-amber"></span><div><small>Produk stok menipis</small><strong id="mLowStock">0</strong></div></div>
- <div class="dash-mini"><span class="mini-dot dot-red"></span><div><small>Produk stok habis</small><strong id="mOutStock">0</strong></div></div>
- <div class="dash-mini"><span class="mini-dot dot-blue"></span><div><small>Nilai persediaan (modal)</small><strong id="mStockValue">Rp0</strong></div></div>
- <div class="dash-mini"><span class="mini-dot dot-green"></span><div><small>Potensi omzet stok</small><strong id="mStockRetail">Rp0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-amber"></span><div><small>Pesanan hari dipilih</small><strong id="mOrders">0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-green"></span><div><small>Unit terjual hari dipilih</small><strong id="mUnitsSold">0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-red"></span><div><small>Biaya iklan Shopee</small><strong id="mAds">Rp0</strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-blue"></span><div><small>SKU menipis / habis</small><strong><span id="mLowStock">0</span> / <span id="mOutStock">0</span></strong></div></div>
+ <div class="dash-mini"><span class="mini-dot dot-green"></span><div><small>Nilai persediaan (modal)</small><strong id="mStockValue">Rp0</strong></div></div>
 </div>
+<div class="panel" style="margin-bottom:14px"><div class="dash-panel-heading"><div><h3 id="dashDailyTitle">Pesanan Shopee</h3><p id="dashDailyFreshness">Menunggu sinkronisasi Shopee</p></div></div><div class="tablewrap"><table><thead><tr><th>Toko</th><th>No. Pesanan</th><th>Status</th><th>Unit</th><th>Omzet barang</th><th>Potongan</th></tr></thead><tbody id="dashDailyOrdersTable"><tr><td colspan="6">Memuat pesanan...</td></tr></tbody></table></div></div>
 <div class="dash-section-heading"><div><h3>Analitik bisnis</h3><p>Pergerakan penjualan dan kondisi persediaan</p></div></div>
 <div class="dashcharts">
  <div class="panel chartpanel"><div class="dash-chart-title"><div><span class="chart-symbol gold-symbol">▥</span><h3>Tren Penjualan</h3></div><span class="chart-tag" id="khTrendUpdated">Memuat data...</span></div><div class="chartsub">Nilai pesanan aktif Shopee dan penjualan Offline menurut tanggal</div><div class="chartbox"><canvas id="khTrendChart"></canvas></div></div>
@@ -778,64 +780,84 @@ function renderKhayraCharts(){
  const freshness=$("khTrendUpdated"),sync=window._shopeeDashboard?.lastSync;
  if(freshness)freshness.textContent=sync?"Sinkron terakhir "+new Date(sync).toLocaleString("id-ID"):"Menunggu sinkronisasi Shopee";
 }
+function jakartaDateKey(value){
+ if(!value)return "";
+ const raw=String(value);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+ const d=new Date(raw);if(!Number.isFinite(d.getTime()))return raw.slice(0,10);
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+}
+function jakartaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function selectedDashboardDay(){const input=$("dashReportDate");if(input&&!input.value)input.value=jakartaToday();return input?.value||jakartaToday()}
 async function loadShopeeDashboardMetrics(){
  if(!sb||!org)return;
- const shopRes=await sb.from("ki_marketplace_shops").select("id").eq("org_id",org).eq("platform","shopee").eq("status","connected");
+ const selectedDay=selectedDashboardDay();
+ const shopRes=await sb.from("ki_marketplace_shops").select("id,shop_code,shop_name").eq("org_id",org).eq("platform","shopee").eq("status","connected");
  if(shopRes.error){console.warn("Dashboard Shopee: toko tidak terbaca",shopRes.error.message);window._shopeeDashboard=null;return}
- const shopIds=(shopRes.data||[]).map(x=>x.id);
- if(!shopIds.length){buildKhayraChartData();window._shopeeDashboard={connected:false,revenue:0,cogs:0,fees:0,ads:0,missingHpp:0,missingFees:0,orders:0,units:0,lastSync:null};return}
- const [ordersRes,itemsRes,financeRes,adsRes]=await Promise.all([
-  sb.from("ki_shop_orders").select("id,shop_id,order_status,order_total,order_created_at,synced_at").eq("org_id",org).in("shop_id",shopIds).limit(5000),
-  sb.from("ki_shop_order_items").select("shop_order_id,shop_id,product_id,seller_sku,qty,unit_price").eq("org_id",org).in("shop_id",shopIds).limit(10000),
-  sb.from("ki_shop_order_financials").select("shop_order_id,shop_id,order_status,is_final,order_selling_price,platform_fee_total,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("is_final",true).limit(5000),
-  sb.from("ki_shop_ads_reports").select("shop_id,report_type,period_start,expense,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("report_type","CPC_DAILY").limit(5000)
+ const shops=shopRes.data||[],shopIds=shops.map(x=>x.id),shopById=new Map(shops.map(x=>[x.id,x]));
+ if(!shopIds.length){buildKhayraChartData();window._shopeeDashboard={connected:false,selectedDay,revenue:0,cogs:0,fees:0,ads:0,orders:0,units:0,missingHpp:0,missingFees:0,lastSync:null,dailyOrders:[]};return}
+ const [orders,items,finalFinance,allFinance,ads]=await Promise.all([
+  fetchAllRows(()=>sb.from("ki_shop_orders").select("id,shop_id,order_sn,order_status,order_total,order_created_at,synced_at").eq("org_id",org).in("shop_id",shopIds).order("order_created_at",{ascending:false}).order("id")),
+  fetchAllRows(()=>sb.from("ki_shop_order_items").select("shop_order_id,shop_id,product_id,seller_sku,variation_name,qty,unit_price").eq("org_id",org).in("shop_id",shopIds).order("shop_order_id").order("id")),
+  fetchAllRows(()=>sb.from("ki_shop_order_financials").select("shop_order_id,shop_id,order_sn,order_status,is_final,order_selling_price,platform_fee_total,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("is_final",true).order("shop_order_id").order("id")),
+  fetchAllRows(()=>sb.from("ki_shop_order_financials").select("shop_order_id,shop_id,order_status,is_final,platform_fee_total,fetched_at").eq("org_id",org).in("shop_id",shopIds).order("shop_order_id").order("id")),
+  fetchAllRows(()=>sb.from("ki_shop_ads_reports").select("shop_id,report_type,period_start,expense,clicks,impression,fetched_at").eq("org_id",org).in("shop_id",shopIds).eq("report_type","CPC_DAILY").eq("period_start",selectedDay).order("shop_id").order("id"))
  ]);
- const err=[ordersRes.error,itemsRes.error,financeRes.error,adsRes.error].find(Boolean);
- if(err){console.warn("Dashboard Shopee belum lengkap:",err.message);window._shopeeDashboard=null;return}
- const completed=new Map((ordersRes.data||[]).filter(o=>String(o.order_status||"").toUpperCase()==="COMPLETED").map(o=>[o.id,o]));
- const finalFees=new Map((financeRes.data||[]).filter(f=>String(f.order_status||"").toUpperCase()==="COMPLETED").map(f=>[f.shop_order_id,Number(f.platform_fee_total||0)]));
- const productMap=new Map((products||[]).map(p=>[p.id,p]));
- let revenue=0,cogs=0,missingHpp=0,units=0,ordersWithItems=new Set(),missingFees=0;
- // Omzet dan biaya marketplace memakai nilai final Shopee per pesanan.
- for(const f of financeRes.data||[]){
-  if(String(f.order_status||"").toUpperCase()!=="COMPLETED"||!completed.has(f.shop_order_id))continue;
-  revenue+=Number(f.order_selling_price||0);
+ const failed=[orders,items,finalFinance,allFinance,ads].find(x=>x.error);
+ if(failed?.error){console.warn("Dashboard harian Shopee belum lengkap:",failed.error.message);window._shopeeDashboard=null;return}
+ const allOrders=orders.data||[],allItems=items.data||[];buildKhayraChartData(allOrders,allItems);
+ const eligible=o=>!/(CANCEL|RETURN|REFUND|UNPAID)/.test(String(o.order_status||"").toUpperCase());
+ const todaysOrders=allOrders.filter(o=>jakartaDateKey(o.order_created_at)===selectedDay&&eligible(o));
+ const orderIds=new Set(todaysOrders.map(o=>o.id)),productMap=new Map((products||[]).map(p=>[p.id,p]));
+ const itemsByOrder=new Map();for(const item of allItems){if(!orderIds.has(item.shop_order_id))continue;const a=itemsByOrder.get(item.shop_order_id)||[];a.push(item);itemsByOrder.set(item.shop_order_id,a)}
+ const finals=new Map((finalFinance.data||[]).map(x=>[x.shop_order_id,x])),currentFees=new Map((allFinance.data||[]).map(x=>[x.shop_order_id,x]));
+ let revenue=0,cogs=0,units=0,missingHpp=0,fees=0,missingFees=0,ordersWithoutItems=0;
+ const dailyOrders=[];
+ for(const order of todaysOrders){
+  const orderItems=itemsByOrder.get(order.id)||[],final=finals.get(order.id),current=currentFees.get(order.id);
+  let lineRevenue=0,lineUnits=0;
+  if(!orderItems.length){ordersWithoutItems++;missingHpp++;lineRevenue=Number(final?.order_selling_price??order.order_total??0)}
+  for(const item of orderItems){
+   const q=Math.max(0,Number(item.qty||0));lineRevenue+=q*Number(item.unit_price||0);lineUnits+=q;units+=q;
+   const product=productMap.get(item.product_id),cost=Number(product?.cost||0);
+   if(cost>0)cogs+=q*cost;else missingHpp++;
+  }
+  if(final&&Number(final.order_selling_price||0)>0)lineRevenue=Number(final.order_selling_price);
+  revenue+=lineRevenue;
+  if(final&&String(final.order_status||"").toUpperCase()==="COMPLETED")fees+=Number(final.platform_fee_total||0);
+  else if(current){fees+=Number(current.platform_fee_total||0);missingFees++}else missingFees++;
+  dailyOrders.push({shop:shopById.get(order.shop_id)?.shop_code||"-",order_sn:order.order_sn,status:order.order_status,units:lineUnits,revenue:lineRevenue,created:order.order_created_at,feeFinal:!!(final&&String(final.order_status||"").toUpperCase()==="COMPLETED")});
  }
- for(const item of itemsRes.data||[]){
-  const order=completed.get(item.shop_order_id);if(!order)continue;
-  const qty=Math.max(0,Number(item.qty||0));units+=qty;ordersWithItems.add(order.id);
-  const product=productMap.get(item.product_id),cost=Number(product?.cost||0);
-  if(!(cost>0))missingHpp++;else cogs+=qty*cost;
- }
- for(const id of completed.keys())if(!ordersWithItems.has(id))missingHpp++;
- for(const id of completed.keys())if(!finalFees.has(id))missingFees++;
- const ads=(adsRes.data||[]).reduce((sum,x)=>sum+Number(x.expense||0),0);
- const lastSync=[...(ordersRes.data||[]).map(x=>x.synced_at),...(financeRes.data||[]).map(x=>x.fetched_at),...(adsRes.data||[]).map(x=>x.fetched_at)].filter(Boolean).sort().pop()||null;
- buildKhayraChartData(ordersRes.data||[],itemsRes.data||[]);
- window._shopeeDashboard={connected:true,revenue,cogs,fees:[...finalFees.values()].reduce((a,b)=>a+b,0),ads,missingHpp,missingFees,orders:completed.size,units,lastSync};
+ const adsSpend=(ads.data||[]).reduce((s,x)=>s+Number(x.expense||0),0),adsClicks=(ads.data||[]).reduce((s,x)=>s+Number(x.clicks||0),0),adsImpressions=(ads.data||[]).reduce((s,x)=>s+Number(x.impression||0),0);
+ const syncTimes=[...allOrders.map(x=>x.synced_at),...(allFinance.data||[]).map(x=>x.fetched_at),...(ads.data||[]).map(x=>x.fetched_at)].filter(Boolean).sort();
+ window._shopeeDashboard={connected:true,selectedDay,revenue,cogs,fees,ads:adsSpend,adsClicks,adsImpressions,orders:todaysOrders.length,units,missingHpp,missingFees,ordersWithoutItems,lastSync:syncTimes.at(-1)||null,dailyOrders};
 }
 function renderDashboard(){
- let stock=products.reduce((a,p)=>a+Number(p.stock||0),0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
- const sh=window._shopeeDashboard;
- const cancelled=new Set((window._cancellations||[]).map(x=>x.sale_id));
- const returned=(window._returns||[]).reduce((m,x)=>(m[x.sale_id]=(m[x.sale_id]||0)+Number(x.qty||0),m),{});
- const active=(window._sales||[]).filter(x=>x.source==="direct"&&!cancelled.has(x.id));
- const qty=x=>Math.max(0,Number(x.qty||0)-Number(returned[x.id]||0));
- const offlineRevenue=active.reduce((a,x)=>a+qty(x)*Number(x.unit_price||0),0);
- const offlineCogs=active.reduce((a,x)=>a+qty(x)*Number(x.products?.cost||0),0);
- const offlineMissing=active.filter(x=>qty(x)>0&&!(Number(x.products?.cost)>0)).length;
- const revenue=(sh?.revenue||0)+offlineRevenue,cogs=(sh?.cogs||0)+offlineCogs,fees=sh?.fees||0,ads=sh?.ads||0;
- const manualExpenses=(window._expenses||[]).filter(x=>!/iklan|ads|promosi berbayar/i.test(String(x.category||""))).reduce((a,x)=>a+Number(x.amount||0),0);
- const exp=manualExpenses+ads,net=revenue-cogs-fees-exp,margin=revenue?net/revenue*100:0,sales=revenue;
- const missingSkuHpp=products.filter(p=>!(Number(p.cost)>0)).length,missingSaleHpp=(sh?.missingHpp||0)+offlineMissing;
- const hppComplete=missingSaleHpp===0&&(!sh||sh.missingFees===0);
- $("mSku").textContent=products.length;$("mStock").textContent=stock;$("mSales").textContent=money(sales);$("mExpense").textContent=money(exp);
+ const day=selectedDashboardDay();
+ const stock=products.reduce((a,p)=>a+Number(p.stock||0),0),low=products.filter(p=>Number(p.stock)>0&&Number(p.stock)<=Number(p.min_stock||0)),out=products.filter(p=>Number(p.stock)<=0),stockValue=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.cost||0),0),stockRetail=products.reduce((a,p)=>a+Number(p.stock||0)*Number(p.price||0),0);
+ const sh=window._shopeeDashboard||{};
+ const cancelled=new Set((window._cancellations||[]).flatMap(x=>[x.sale_id,x.direct_sale_id]).filter(Boolean));
+ const returned=(window._returns||[]).reduce((m,x)=>{const k=x.direct_sale_id?"direct:"+x.direct_sale_id:x.sale_id;m[k]=(m[k]||0)+Number(x.qty||0);return m},{});
+ const directRows=(window._sales||[]).filter(x=>x.source==="direct"&&jakartaDateKey(x.sold_at)===day&&!cancelled.has(x.direct_sale_id||x.id)&&String(x.sale_status||"").toLowerCase()!=="cancelled");
+ const qty=x=>Math.max(0,Number(x.qty||0)-Number(returned[x.id]||returned[x.direct_sale_id?"direct:"+x.direct_sale_id:""]||0));
+ const offlineRevenue=directRows.reduce((a,x)=>a+qty(x)*Number(x.unit_price||0),0),offlineCogs=directRows.reduce((a,x)=>a+qty(x)*Number(x.products?.cost||0),0),offlineMissing=directRows.filter(x=>qty(x)>0&&!(Number(x.products?.cost)>0)).length;
+ const revenue=(sh.revenue||0)+offlineRevenue,cogs=(sh.cogs||0)+offlineCogs,fees=sh.fees||0,ads=sh.ads||0;
+ const manualExpenses=(window._expenses||[]).filter(x=>jakartaDateKey(x.spent_at)===day&&!/iklan|ads|promosi berbayar/i.test(String(x.category||""))).reduce((a,x)=>a+Number(x.amount||0),0),expense=manualExpenses+ads;
+ const net=revenue-cogs-fees-expense,margin=revenue?net/revenue*100:0,missing=Number(sh.missingHpp||0)+offlineMissing;
+ $("mSku").textContent=products.filter(p=>p.is_active!==false).length;$("mStock").textContent=stock;$("mSales").textContent=money(revenue);$("mExpense").textContent=money(expense);
  $("mRevenue").textContent=money(revenue);$("mCogs").textContent=money(cogs);$("mFees").textContent=money(fees);
- $("mNetProfit").textContent=hppComplete?money(net):"Data belum lengkap";$("mNetMargin").textContent=hppComplete?margin.toFixed(1)+"%":"—";
- const warning=$("dashHppWarning");
- if(warning){const notes=[];if(missingSaleHpp>0)notes.push(missingSaleHpp+" baris pesanan belum memiliki HPP valid.");if(sh?.missingFees>0)notes.push(sh.missingFees+" pesanan selesai belum memiliki rincian biaya final Shopee.");if(missingSkuHpp>0)notes.push(missingSkuHpp+" SKU belum memiliki HPP.");if(sh?.connected&&sh.lastSync)notes.push("Data Shopee diperbarui: "+new Date(sh.lastSync).toLocaleString("id-ID")+".");if(sh?.connected)notes.push("Laba memakai pesanan selesai, biaya final, dan iklan CPC harian. Wallet hanya arus kas, tidak dikurangkan lagi dari laba.");warning.classList.toggle("hidden",notes.length===0);warning.textContent=notes.join(" ");}
- $("mLowStock").textContent=low.length;$("mOutStock").textContent=out.length;$("mStockValue").textContent=money(stockValue);$("mStockRetail").textContent=money(stockRetail);$("lowStockTable").innerHTML=[...out,...low].sort((a,b)=>Number(a.stock)-Number(b.stock)).map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${p.stock<=0?"HABIS":"MENIPIS"}</td></tr>`).join("")||`<tr><td colspan="7">Semua stok berada di atas batas minimum.</td></tr>`;renderStockControl();let rows=[...(window._sales||[]).map(x=>({date:x.sold_at,kind:"Penjualan",detail:x.channel,amount:x.qty*x.unit_price})),...(window._buys||[]).map(x=>({date:x.purchased_at,kind:"Pembelian",detail:x.supplier,amount:x.qty*x.unit_cost})),...(window._expenses||[]).map(x=>({date:x.spent_at,kind:"Biaya",detail:x.category,amount:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);$("activity").innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${esc(x.detail)}</td><td>${money(x.amount)}</td></tr>`).join("");renderKhayraCharts()}
-
+ $("mNetProfit").textContent=missing===0?money(net):"HPP belum lengkap";$("mNetMargin").textContent=missing===0?margin.toFixed(1)+"%":"—";
+ if($("mAds"))$("mAds").textContent=money(ads);if($("mOrders"))$("mOrders").textContent=Number(sh.orders||0).toLocaleString("id-ID");if($("mUnitsSold"))$("mUnitsSold").textContent=Number((sh.units||0)+directRows.reduce((a,x)=>a+qty(x),0)).toLocaleString("id-ID");
+ const warning=$("dashHppWarning");if(warning){const notes=[];if(missing>0)notes.push(missing+" baris SKU pesanan hari ini belum memiliki HPP valid.");if(sh.missingFees>0)notes.push(sh.missingFees+" pesanan menunggu biaya final Shopee; biaya sementara ditampilkan.");if(sh.ordersWithoutItems>0)notes.push(sh.ordersWithoutItems+" pesanan belum memiliki rincian barang.");if(sh.lastSync)notes.push("Sinkron terakhir "+new Date(sh.lastSync).toLocaleString("id-ID")+".");notes.push("Iklan CPC mengikuti laporan tanggal "+day+".");warning.classList.toggle("hidden",notes.length===0);warning.textContent=notes.join(" ")}
+ $("mLowStock").textContent=low.length;$("mOutStock").textContent=out.length;$("mStockValue").textContent=money(stockValue);$("mStockRetail").textContent=money(stockRetail);
+ $("lowStockTable").innerHTML=[...out,...low].sort((a,b)=>Number(a.stock)-Number(b.stock)).map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td>${p.stock}</td><td>${p.min_stock}</td><td>${p.stock<=0?"HABIS":"MENIPIS"}</td></tr>`).join("")||`<tr><td colspan="7">Semua stok berada di atas batas minimum.</td></tr>`;
+ const manualActivity=[...(window._sales||[]).filter(x=>jakartaDateKey(x.sold_at)===day).map(x=>({date:x.sold_at,kind:"Penjualan Offline",detail:x.channel,amount:x.qty*x.unit_price})),...(window._buys||[]).filter(x=>jakartaDateKey(x.purchased_at)===day).map(x=>({date:x.purchased_at,kind:"Pembelian",detail:x.supplier,amount:x.qty*x.unit_cost})),...(window._expenses||[]).filter(x=>jakartaDateKey(x.spent_at)===day).map(x=>({date:x.spent_at,kind:"Biaya",detail:x.category,amount:x.amount}))].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
+ $("activity").innerHTML=manualActivity.map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${esc(x.detail)}</td><td>${money(x.amount)}</td></tr>`).join("")||`<tr><td colspan="4">Belum ada aktivitas manual pada tanggal ini.</td></tr>`;
+ if($("dashDailyOrdersTable")){$("dashDailyOrdersTable").innerHTML=(sh.dailyOrders||[]).map(x=>`<tr><td>${esc(x.shop)}</td><td>${esc(x.order_sn)}</td><td>${esc(x.status)}</td><td>${x.units}</td><td>${money(x.revenue)}</td><td>${x.feeFinal?"Final":"Sementara"}</td></tr>`).join("")||`<tr><td colspan="6">Belum ada pesanan Shopee pada tanggal ini.</td></tr>`}
+ if($("dashDailyTitle"))$("dashDailyTitle").textContent="Pesanan Shopee · "+day;
+ if($("dashDailyFreshness"))$("dashDailyFreshness").textContent=sh.lastSync?"Terakhir sinkron "+new Date(sh.lastSync).toLocaleString("id-ID"):"Menunggu sinkronisasi Shopee";
+ renderStockControl();renderKhayraCharts();
+}
 
 
 let cameraStream=null, scanTimer=null;
@@ -1136,22 +1158,24 @@ function setupKhayraLiveRefresh(){
  if(!sb||!org)return;
  if(window._kiRefreshTimer)clearInterval(window._kiRefreshTimer);
  if(window._kiRealtimeChannel)sb.removeChannel(window._kiRealtimeChannel);
- window._kiRefreshTimer=setInterval(async()=>{
-  try{await Promise.all([loadProducts(),loadSales()]);await loadShopeeDashboardMetrics();renderDashboard()}
-  catch(e){console.warn("Pembaruan grafik dan stok tertunda",e)}
- },60000);
- const refreshShopeeCharts=async()=>{try{await loadShopeeDashboardMetrics();renderDashboard()}catch(e){console.warn("Pembaruan pesanan Shopee tertunda",e)}};
- const refreshStockCharts=async()=>{try{await loadProducts();renderDashboard()}catch(e){console.warn("Pembaruan stok tertunda",e)}};
- const refreshOfflineCharts=async()=>{try{await loadSales();renderDashboard()}catch(e){console.warn("Pembaruan penjualan Offline tertunda",e)}};
+ window._kiRefreshTimer=setInterval(async()=>{try{await Promise.all([loadProducts(),loadSales(),loadExpenses()]);await loadShopeeDashboardMetrics();renderDashboard()}catch(e){console.warn("Pembaruan harian tertunda",e)}},30000);
+ const refreshDaily=async()=>{try{await loadShopeeDashboardMetrics();renderDashboard()}catch(e){console.warn("Pembaruan transaksi Shopee tertunda",e)}};
+ const refreshStock=async()=>{try{await loadProducts();renderDashboard()}catch(e){console.warn("Pembaruan stok tertunda",e)}};
+ const refreshOffline=async()=>{try{await Promise.all([loadSales(),loadExpenses()]);renderDashboard()}catch(e){console.warn("Pembaruan transaksi manual tertunda",e)}};
  window._kiRealtimeChannel=sb.channel("khayra-live-dashboard-"+org)
-  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_orders",filter:"org_id=eq."+org},refreshShopeeCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_order_items",filter:"org_id=eq."+org},refreshShopeeCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_order_financials",filter:"org_id=eq."+org},refreshShopeeCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"products",filter:"org_id=eq."+org},refreshStockCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"warehouse_inventory",filter:"org_id=eq."+org},refreshStockCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"ki_direct_sales",filter:"org_id=eq."+org},refreshOfflineCharts)
-  .on("postgres_changes",{event:"*",schema:"public",table:"ki_direct_sale_items",filter:"org_id=eq."+org},refreshOfflineCharts)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_orders",filter:"org_id=eq."+org},refreshDaily)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_order_items",filter:"org_id=eq."+org},refreshDaily)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_order_financials",filter:"org_id=eq."+org},refreshDaily)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_ads_reports",filter:"org_id=eq."+org},refreshDaily)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_shop_wallet_transactions",filter:"org_id=eq."+org},refreshDaily)
+  .on("postgres_changes",{event:"*",schema:"public",table:"finance_transactions",filter:"org_id=eq."+org},refreshOffline)
+  .on("postgres_changes",{event:"*",schema:"public",table:"expenses",filter:"org_id=eq."+org},refreshOffline)
+  .on("postgres_changes",{event:"*",schema:"public",table:"products",filter:"org_id=eq."+org},refreshStock)
+  .on("postgres_changes",{event:"*",schema:"public",table:"warehouse_inventory",filter:"org_id=eq."+org},refreshStock)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_direct_sales",filter:"org_id=eq."+org},refreshOffline)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ki_direct_sale_items",filter:"org_id=eq."+org},refreshOffline)
   .subscribe();
+ $("dashReportDate")?.addEventListener("change",async()=>{await loadShopeeDashboardMetrics();renderDashboard()});
 }
 async function saveFinance(){const amount=Number($('fAmount').value);if(!(amount>0))return msg('financeMsg','Nominal harus lebih dari nol.');const {error}=await sb.from('finance_transactions').insert({org_id:org,transaction_date:$('fDate').value,direction:$('fType').value,category:$('fCategory').value,note:$('fNote').value,amount,created_by:me.id});msg('financeMsg',error?error.message:'Transaksi kas tersimpan.');if(!error){$('fAmount').value='';$('fNote').value='';await loadFinance()}}
 async function loadWarehouses(){if(!sb||!org)return;const {data,error}=await sb.from('warehouses').select('*').eq('org_id',org).order('name');if(error){if($('warehouseMsg'))msg('warehouseMsg','Migrasi v10 belum dijalankan: '+error.message);return}window._warehouses=data||[];$('warehouseTable').innerHTML=data.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.location||'-')}</td><td>${esc((w.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada gudang.</td></tr>';const opts=data.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');['wiWarehouse','wtFrom','wtTo'].forEach(id=>$(id).innerHTML=opts);const prods=products.filter(p=>p.is_active!==false).map(p=>`<option value="${p.id}">${esc(productOptionLabel(p))}</option>`).join('');['wiProduct','wtProduct'].forEach(id=>$(id).innerHTML=prods);await loadWarehouseBalances()}
