@@ -686,7 +686,7 @@ async function loadSales(){
   const headers=new Map((dr.data||[]).map(x=>[x.id,x]));
   direct=(ir.data||[]).filter(x=>headers.has(x.sale_id)).map(x=>{
    const head=headers.get(x.sale_id);
-   return {id:"direct:"+head.id,direct_sale_id:head.id,source:"direct",sale_status:head.status,sold_at:String(head.created_at||"").slice(0,10),channel:"Offline",qty:Number(x.qty||0),unit_price:Number(x.unit_price||0),fee:0,product_id:x.product_id,products:x.products||{cost:x.unit_cost},receipt_no:head.receipt_no,payment_method:head.payment_method,bank_name:head.bank_name,transfer_reference:head.transfer_reference,note:head.note};
+   return {id:"direct:"+head.id,direct_sale_id:head.id,source:"direct",sale_status:head.status,sold_at:jakartaDateKey(head.created_at),channel:"Offline",qty:Number(x.qty||0),unit_price:Number(x.unit_price||0),fee:0,product_id:x.product_id,products:x.products||{cost:x.unit_cost},receipt_no:head.receipt_no,payment_method:head.payment_method,bank_name:head.bank_name,transfer_reference:head.transfer_reference,note:head.note};
   });
  } else {
   console.warn("Riwayat penjualan Offline belum dapat dibaca:",dr.error?.message||ir.error?.message);
