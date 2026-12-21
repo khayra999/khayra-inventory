@@ -864,7 +864,12 @@ function renderDashboard(){
  if($("dashDailyOrdersTable")){$("dashDailyOrdersTable").innerHTML=loadError?`<tr><td colspan="6" style="color:#f07178">Gagal memuat pesanan: ${esc(loadError)}</td></tr>`:(sh.dailyOrders||[]).map(x=>`<tr><td>${esc(x.shop)}</td><td>${esc(x.order_sn)}</td><td>${esc(x.status)}</td><td>${x.units}</td><td>${money(x.revenue)}</td><td>${x.feeFinal?"Final":"Sementara"}</td></tr>`).join("")||`<tr><td colspan="6">Belum ada pesanan Shopee pada tanggal ini.</td></tr>`}
  if($("dashDailyTitle"))$("dashDailyTitle").textContent="Pesanan Shopee · "+day;
  if($("dashDailyFreshness"))$("dashDailyFreshness").textContent=loadError?"Gagal memuat data: "+loadError:sh.lastSync?"Terakhir sinkron "+new Date(sh.lastSync).toLocaleString("id-ID"):"Menunggu sinkronisasi Shopee";
- renderStockControl();renderKhayraCharts();
+ try{renderStockControl()}catch(error){console.error("Gagal merender kontrol stok di dashboard:",error)}
+ try{renderKhayraCharts()}catch(error){
+  console.error("Gagal merender grafik dashboard:",error);
+  const status=$("khTrendUpdated");
+  if(status)status.textContent="Grafik gagal dimuat: "+(error?.message||String(error));
+ }
 }
 
 
